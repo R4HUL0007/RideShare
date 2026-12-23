@@ -742,6 +742,105 @@ form.dh-cmd-bar button.dh-cmd-go:hover {
   .dh-metric:nth-child(1), .dh-metric:nth-child(2) { border-bottom: 1px solid var(--dh-border); }
   .dh-impact-grid { grid-template-columns: 1fr; }
 }
+/* ---------------- Hero Command Bar Autocomplete Portal Dropdown ---------------- */
+.dh-ac-menu {
+  position: fixed;
+  z-index: 9999;
+  border-radius: 0.9rem;
+  padding: 0.4rem;
+  background: rgba(14, 14, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  max-height: 310px;
+  overflow-y: auto;
+  animation: dh-ac-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dh-ac-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dh-ac-head {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+  padding: 0.35rem 0.6rem 0.3rem;
+}
+.dh-ac-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #fafafa;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.dh-ac-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+.dh-ac-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #34d399;
+  flex-shrink: 0;
+}
+.dh-ac-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.dh-ac-main {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fafafa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dh-ac-sub {
+  font-size: 0.72rem;
+  color: #a1a1aa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 0.08rem;
+}
+.dh-ac-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.7rem;
+  font-size: 0.78rem;
+  color: #a1a1aa;
+}
+.dh-ac-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #34d399;
+  animation: dh-ac-rot 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes dh-ac-rot { to { transform: rotate(360deg); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .dh-rise { animation: none !important; opacity: 1 !important; }
+  .dh-rise, .dh-ac-menu, .dh-ac-spin { animation: none !important; opacity: 1 !important; }
 }

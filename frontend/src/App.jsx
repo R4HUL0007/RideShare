@@ -1,10 +1,52 @@
 import React, { useEffect, useState } from "react";
 import { ToastContainer } from 'react-toastify';
+import {
+    LuCircleCheck,
+    LuShieldAlert,
+    LuTriangleAlert,
+    LuSparkles,
+    LuBell,
+} from 'react-icons/lu';
 import 'react-toastify/dist/ReactToastify.css';
 import AppRouter from './router';
 import ErrorBoundary from './components/ErrorBoundary';
 import InstallPrompt from './components/pwa/InstallPrompt';
 import { applyUpdate } from './utils/pwa';
+
+const renderIslandIcon = ({ type }) => {
+    switch (type) {
+        case 'success':
+            return (
+                <span className="rs-di-orb success" aria-hidden="true">
+                    <LuCircleCheck size={16} />
+                </span>
+            );
+        case 'error':
+            return (
+                <span className="rs-di-orb error" aria-hidden="true">
+                    <LuShieldAlert size={16} />
+                </span>
+            );
+        case 'warning':
+            return (
+                <span className="rs-di-orb warning" aria-hidden="true">
+                    <LuTriangleAlert size={16} />
+                </span>
+            );
+        case 'info':
+            return (
+                <span className="rs-di-orb info" aria-hidden="true">
+                    <LuSparkles size={15} />
+                </span>
+            );
+        default:
+            return (
+                <span className="rs-di-orb default" aria-hidden="true">
+                    <LuBell size={15} />
+                </span>
+            );
+    }
+};
 
 function App() {
     // Surfaced when a new service worker is waiting (app update available).
@@ -31,18 +73,22 @@ function App() {
                 <AppRouter />
             </ErrorBoundary>
             <ToastContainer
-                position="top-right"
-                autoClose={3000}
+                position="top-center"
+                autoClose={3400}
                 theme="dark"
                 newestOnTop
                 closeOnClick
                 pauseOnHover
                 draggable={false}
+                closeButton={false}
+                className="rs-di-container"
+                toastClassName="rs-di-toast"
+                icon={renderIslandIcon}
             />
             <InstallPrompt />
             {updateReg && (
                 <div className="pwa-update" role="alert">
-                    <span>🚀 A new version is available.</span>
+                    <span>A new version is available.</span>
                     <button onClick={() => applyUpdate(updateReg)}>Update</button>
                 </div>
             )}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
@@ -26,6 +27,8 @@ import { getUserVehicles } from "../services/vehicleService";
 import { getMyImpact } from "../services/sustainabilityService";
 import { logoutUser } from "../services/authService";
 import { clearAuthTokens, clearAppCaches } from "../utils/authToken";
+import { getRecent, addRecent } from "../services/recentSearchService";
+import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import Recommendations from "./Recommendations";
 import TiltCard from "./TiltCard";
 import { API_BASE_URL } from "../utils/constants";
@@ -58,7 +61,8 @@ const timeAgo = (d) => {
     return `${Math.floor(diff / 86400)}d ago`;
 };
 
-const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
+const DashboardHomeInner = ({ user, onNavigate, onOpenSidebar }) => {
+    const { isLoaded } = useMaps();
     const [created, setCreated] = useState([]);
     const [booked, setBooked] = useState([]);
     const [vehicles, setVehicles] = useState([]);
@@ -67,7 +71,15 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
     const [loading, setLoading] = useState(true);
     const [menuOpen, setMenuOpen] = useState(false);
     const [quickDest, setQuickDest] = useState("");
+    const [cmdFocused, setCmdFocused] = useState(false);
+    const [suggestions, setSuggestions] = useState([]);
+    const [loadingPlaces, setLoadingPlaces] = useState(false);
+    const [recentPlaces, setRecentPlaces] = useState([]);
+    const [recentLoaded, setRecentLoaded] = useState(false);
+    const [dropPos, setDropPos] = useState({ top: 0, left: 0, width: 0 });
     const menuRef = useRef(null);
+    const cmdBarRef = useRef(null);
+    const sessionTokenRef = useRef(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -126,12 +138,133 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
         } catch { /* dismissed */ }
     };
 
-    const launchDestination = (destValue) => {
+    useEffect(() => {
+        if (isLoaded && window.google?.maps?.places) {
+            sessionTokenRef.current = new window.google.maps.places.AutocompleteSessionToken();
+        }
+    }, [isLoaded]);
+
+    useEffect(() => {
+        if (!cmdFocused) return undefined;
+        const reposition = () => {
+            if (!cmdBarRef.current) return;
+            const rect = cmdBarRef.current.getBoundingClientRect();
+            setDropPos({ top: rect.bottom + 8, left: rect.left, width: rect.width });
+        };
+        reposition();
+        window.addEventListener("scroll", reposition, true);
+        window.addEventListener("resize", reposition);
+        return () => {
+            window.removeEventListener("scroll", reposition, true);
+            window.removeEventListener("resize", reposition);
+        };
+    }, [cmdFocused, quickDest]);
+
+    useEffect(() => {
+        const q = quickDest.trim();
+        if (q.length < 2 || !isLoaded || !window.google?.maps?.places) {
+            setSuggestions([]);
+            setLoadingPlaces(false);
+            return undefined;
+        }
+        setLoadingPlaces(true);
+        const timer = setTimeout(() => {
+            try {
+                const service = new window.google.maps.places.AutocompleteService();
+                service.getPlacePredictions(
+                    {
+                        input: q,
+                        componentRestrictions: { country: "in" },
+                        sessionToken: sessionTokenRef.current,
+                    },
+                    (preds) => {
+                        setSuggestions(Array.isArray(preds) ? preds : []);
+                        setLoadingPlaces(false);
+                    }
+                );
+            } catch {
+                setSuggestions([]);
+                setLoadingPlaces(false);
+            }
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [quickDest, isLoaded]);
+
+    const handleCmdFocus = () => {
+        setCmdFocused(true);
+        if (!recentLoaded) {
+            setRecentLoaded(true);
+            getRecent()
+                .then((items) => setRecentPlaces(Array.isArray(items) ? items : []))
+                .catch(() => setRecentPlaces([]));
+        }
+    };
+
+    const launchDestination = (destValue, coords = null) => {
         const dest = (destValue ?? quickDest).trim();
+        setCmdFocused(false);
+        setSuggestions([]);
         if (dest) {
-            try { sessionStorage.setItem("rs_quick_dest", dest); } catch { /* ignore */ }
+            try {
+                sessionStorage.setItem("rs_quick_dest", dest);
+                if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
+                    sessionStorage.setItem("rs_quick_dest_coords", JSON.stringify({ lat: coords.lat, lng: coords.lng }));
+                } else {
+                    sessionStorage.removeItem("rs_quick_dest_coords");
+                }
+            } catch { /* ignore */ }
         }
         onNavigate("findRides");
+    };
+
+    const handleSelectPrediction = (pred) => {
+        if (!pred) return;
+        const displayText =
+            pred.structured_formatting?.main_text ||
+            pred.main_text ||
+            pred.description ||
+            "";
+        setQuickDest(displayText);
+        setSuggestions([]);
+        setCmdFocused(false);
+
+        const issueNewToken = () => {
+            if (window.google?.maps?.places) {
+                sessionTokenRef.current = new window.google.maps.places.AutocompleteSessionToken();
+            }
+        };
+
+        if (!window.google?.maps?.Geocoder || !pred.place_id) {
+            launchDestination(displayText, null);
+            return;
+        }
+
+        const geocoder = new window.google.maps.Geocoder();
+        geocoder.geocode({ placeId: pred.place_id }, (results) => {
+            const loc = results?.[0]?.geometry?.location;
+            issueNewToken();
+            if (loc) {
+                const coords = { lat: loc.lat(), lng: loc.lng() };
+                addRecent({
+                    label: displayText,
+                    placeId: pred.place_id || "",
+                    lat: coords.lat,
+                    lng: coords.lng,
+                }).catch(() => { /* swallow */ });
+                launchDestination(displayText, coords);
+            } else {
+                launchDestination(displayText, null);
+            }
+        });
+    };
+
+    const handleSelectRecent = (entry) => {
+        if (!entry) return;
+        const label = entry.label || "";
+        const c = entry.coords;
+        const coords = c && Number.isFinite(c.lat) && Number.isFinite(c.lng) ? { lat: c.lat, lng: c.lng } : null;
+        setQuickDest(label);
+        launchDestination(label, coords);
     };
 
     const handleQuickGo = (e) => {
@@ -252,7 +385,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                         </span>
                         <h2 className="dh-hero-title">Where are you heading, {firstName}?</h2>
 
-                        <form className="dh-cmd-bar" onSubmit={handleQuickGo}>
+                        <form ref={cmdBarRef} className="dh-cmd-bar" onSubmit={handleQuickGo}>
                             <LuNavigation size={16} className="dh-cmd-icon" />
                             <input
                                 type="text"
@@ -260,7 +393,10 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 placeholder="Search destination or landmark…"
                                 value={quickDest}
                                 onChange={(e) => setQuickDest(e.target.value)}
+                                onFocus={handleCmdFocus}
+                                onBlur={() => setTimeout(() => setCmdFocused(false), 160)}
                                 aria-label="Destination"
+                                autoComplete="off"
                             />
                             <button type="submit" className="dh-cmd-go">
                                 Search <LuArrowRight size={14} />
@@ -499,8 +635,78 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                     </div>
                 </section>
             </div>
+
+            {cmdFocused && (loadingPlaces || suggestions.length > 0 || (!quickDest.trim() && recentPlaces.length > 0) || (quickDest.trim().length >= 2 && !loadingPlaces && suggestions.length === 0)) && createPortal(
+                <div
+                    className="dh-ac-menu"
+                    role="listbox"
+                    style={{ top: dropPos.top, left: dropPos.left, width: Math.max(dropPos.width, 260) }}
+                >
+                    {quickDest.trim().length >= 2 ? (
+                        loadingPlaces ? (
+                            <div className="dh-ac-empty">
+                                <span className="dh-ac-spin" />
+                                <span>Finding places…</span>
+                            </div>
+                        ) : suggestions.length > 0 ? (
+                            <>
+                                <div className="dh-ac-head">Suggested Destinations</div>
+                                {suggestions.slice(0, 6).map((pred) => {
+                                    const main = pred.structured_formatting?.main_text || pred.main_text || pred.description;
+                                    const sub = pred.structured_formatting?.secondary_text || "";
+                                    return (
+                                        <button
+                                            key={pred.place_id || pred.description}
+                                            type="button"
+                                            className="dh-ac-item"
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => handleSelectPrediction(pred)}
+                                        >
+                                            <span className="dh-ac-icon"><LuMapPin size={14} /></span>
+                                            <span className="dh-ac-body">
+                                                <span className="dh-ac-main">{main}</span>
+                                                {sub && <span className="dh-ac-sub">{sub}</span>}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </>
+                        ) : (
+                            <div className="dh-ac-empty">
+                                <LuSearch size={14} />
+                                <span>No matching places — press Search to try anyway</span>
+                            </div>
+                        )
+                    ) : recentPlaces.length > 0 ? (
+                        <>
+                            <div className="dh-ac-head">Recent Searches</div>
+                            {recentPlaces.slice(0, 5).map((entry, idx) => (
+                                <button
+                                    key={entry._id || entry.label || idx}
+                                    type="button"
+                                    className="dh-ac-item"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleSelectRecent(entry)}
+                                >
+                                    <span className="dh-ac-icon"><LuClock size={14} /></span>
+                                    <span className="dh-ac-body">
+                                        <span className="dh-ac-main">{entry.label}</span>
+                                    </span>
+                                </button>
+                            ))}
+                        </>
+                    ) : null}
+                </div>,
+                document.body
+            )}
         </div>
     );
 };
+
+const DashboardHome = (props) => (
+    <MapsProvider>
+        <DashboardHomeInner {...props} />
+    </MapsProvider>
+);
 
 export default DashboardHome;

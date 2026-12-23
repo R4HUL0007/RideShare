@@ -704,13 +704,22 @@ const groupRidesByDay = (list) => {
 const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
     const [filters, setFilters] = useState(() => {
         let initialDest = "";
+        let initialCoords = null;
         try {
             initialDest = sessionStorage.getItem("rs_quick_dest") || "";
+            const rawCoords = sessionStorage.getItem("rs_quick_dest_coords");
+            if (rawCoords) {
+                const parsed = JSON.parse(rawCoords);
+                if (parsed && Number.isFinite(parsed.lat) && Number.isFinite(parsed.lng)) {
+                    initialCoords = { lat: parsed.lat, lng: parsed.lng };
+                }
+            }
             if (initialDest) sessionStorage.removeItem("rs_quick_dest");
+            sessionStorage.removeItem("rs_quick_dest_coords");
         } catch { /* ignore */ }
         return {
             source: "", sourceCoords: null,
-            destination: initialDest, destinationCoords: null,
+            destination: initialDest, destinationCoords: initialCoords,
             date: "", seats: "", vehicleType: "Any", gender: "Any",
         };
     });
@@ -827,7 +836,7 @@ const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
     // One-tap prefill bridge from the homepage smart suggestions: prefill the
     // search fields and auto-run the search once. Mirrors the CREATE_PREFILL_KEY
     // pattern; purely additive.
-    const [autoSearch, setAutoSearch] = useState(false);
+    const [autoSearch, setAutoSearch] = useState(() => Boolean(filters.destination));
     useEffect(() => {
         try {
             const raw = localStorage.getItem("rs_find_prefill");
