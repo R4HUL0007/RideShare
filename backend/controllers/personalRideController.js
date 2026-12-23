@@ -2,6 +2,7 @@
 // Personalized Ride Request — Uber/Ola-style on-demand ride lifecycle.
 // Completely separate from the shared-ride Create/Find/Book/Escrow flow.
 // =======================================================
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const PersonalRideRequest = require("../models/PersonalRideRequest");
 const DriverLedger = require("../models/DriverLedger");
@@ -335,10 +336,25 @@ exports.accept = async (req, res) => {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ message: "Invalid id" });
         if (!req.user.isDriverVerified) return res.status(403).json({ message: "Only verified drivers can accept rides." });
+        if (phoneVerificationRequired() && !req.user.phoneVerified) {
+            return res.status(403).json({ message: "Please verify your phone number before accepting rides.", code: "PHONE_VERIFICATION_REQUIRED" });
+        }
+
+        // Prevent a driver from holding multiple active on-demand rides at once.
+        const activeRide = await PersonalRideRequest.findOne({
+            driver_id: req.user._id,
+            status: { $in: ["DRIVER_ASSIGNED", "RIDE_STARTED"] },
+        }).select("_id").lean();
+        if (activeRide) {
+            return res.status(409).json({ message: "Finish your current active ride before accepting another." });
+        }
 
         // Pick a verified vehicle matching the requested class.
         const doc = await PersonalRideRequest.findById(id);
         if (!doc) return res.status(404).json({ message: "Not found" });
+        if (idStr(doc.passenger_id) === idStr(req.user._id)) {
+            return res.status(400).json({ message: "You can't accept your own ride request." });
+        }
         if (doc.status !== "SEARCHING") return res.status(409).json({ message: "This ride is no longer available." });
         const matchTypes = VEHICLE_MATCH[doc.vehicleType] || ["Car"];
         const vehicle = await Vehicle.findOne({ user_id: req.user._id, isVerified: true, vehicleType: { $in: matchTypes } });
@@ -398,7 +414,7 @@ exports.reachedPickup = async (req, res) => {
         if (idStr(doc.driver_id) !== idStr(req.user._id)) return res.status(403).json({ message: "Not your ride" });
         if (doc.status !== "DRIVER_ASSIGNED") return res.status(400).json({ message: "Ride is not in the right state." });
 
-        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const code = crypto.randomInt(100000, 1000000).toString();
         doc.otp = { code, expiresAt: new Date(Date.now() + config.otpExpiryMin() * 60 * 1000), attempts: 0, verifiedAt: null };
         doc.reachedPickupAt = new Date();
         doc.tracking.state = "arrived";
@@ -591,16 +607,27 @@ exports.confirmPayment = async (req, res) => {
         // actually happened (captured + correct amount) BEFORE crediting the
         // driver — otherwise a passenger could mark a ride "paid" for free.
         const { isRazorpayConfigured, getRazorpay } = require("../config/razorpay");
+        const cleanPid = razorpayPaymentId ? String(razorpayPaymentId).trim().slice(0, 120) : "";
+        if (!isCash && cleanPid) {
+            // Replay protection: a Razorpay payment id can only settle ONE ride.
+            const reused = await PersonalRideRequest.findOne({
+                _id: { $ne: doc._id },
+                "payment.razorpayPaymentId": cleanPid,
+            }).select("_id").lean();
+            if (reused) {
+                return res.status(409).json({ message: "This payment reference has already been used for another ride." });
+            }
+        }
         if (!isCash && isRazorpayConfigured()) {
-            const pid = String(razorpayPaymentId || "");
-            if (!/^pay_/.test(pid)) {
+            if (!/^pay_/.test(cleanPid)) {
                 return res.status(400).json({ message: "A valid payment reference is required." });
             }
             try {
-                const pay = await getRazorpay().payments.fetch(pid);
+                const pay = await getRazorpay().payments.fetch(cleanPid);
                 const expectedPaise = Math.round((doc.finalFare || 0) * 100);
                 const okStatus = pay && (pay.status === "captured" || pay.status === "authorized");
-                if (!okStatus || Number(pay.amount) !== expectedPaise) {
+                const orderMatches = !doc.payment?.razorpayOrderId || pay?.order_id === doc.payment.razorpayOrderId;
+                if (!okStatus || Number(pay.amount) !== expectedPaise || !orderMatches) {
                     return res.status(400).json({ message: "Payment could not be verified. Contact support if you were charged." });
                 }
             } catch (e) {
@@ -608,28 +635,39 @@ exports.confirmPayment = async (req, res) => {
             }
         }
 
-        doc.payment.status = "received";
-        doc.payment.method = isCash ? "cash" : "upi";
-        doc.payment.paidAt = new Date();
-        if (razorpayPaymentId) doc.payment.razorpayPaymentId = String(razorpayPaymentId).slice(0, 120);
-        doc.status = "PAYMENT_RECEIVED";
+        // Atomic status transition so concurrent calls can't double-settle or race.
+        const paymentSet = {
+            "payment.status": "received",
+            "payment.method": isCash ? "cash" : "upi",
+            "payment.paidAt": new Date(),
+            status: "PAYMENT_RECEIVED",
+        };
+        if (cleanPid) paymentSet["payment.razorpayPaymentId"] = cleanPid;
+
+        const claimed = await PersonalRideRequest.findOneAndUpdate(
+            { _id: doc._id, status: "RIDE_COMPLETED", "payment.status": { $ne: "received" } },
+            { $set: paymentSet },
+            { new: true }
+        );
+        if (!claimed) {
+            return res.status(200).json(await populated(doc._id));
+        }
 
         // Ledger entry (idempotent — one per ride). CASH is collected in person,
         // so it lands as "settled" (never re-paid via the weekly UPI settlement).
         // Online payments stay "pending" and are paid out to the driver's UPI.
-        let ledger = await DriverLedger.findOne({ ride_id: doc._id });
+        let ledger = await DriverLedger.findOne({ ride_id: claimed._id });
         if (!ledger) {
             ledger = await DriverLedger.create({
-                driver_id: doc.driver_id,
-                ride_id: doc._id,
-                grossAmount: doc.finalFare,
-                commission: doc.commission,
-                netEarnings: doc.driverEarnings,
+                driver_id: claimed.driver_id,
+                ride_id: claimed._id,
+                grossAmount: claimed.finalFare,
+                commission: claimed.commission,
+                netEarnings: claimed.driverEarnings,
                 status: isCash ? "settled" : "pending",
             });
         }
-        doc.ledger_id = ledger._id;
-        await doc.save();
+        await PersonalRideRequest.updateOne({ _id: claimed._id }, { $set: { ledger_id: ledger._id } });
 
         const io = io_(req); const users = users_(req);
         emitToUser(io, users, doc.driver_id, "payment_received", { id: idStr(doc._id), earnings: doc.driverEarnings });

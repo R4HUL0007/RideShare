@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const Ride = require("../models/Ride");
 const User = require("../models/User");
 const Vehicle = require("../models/Vehicle");
@@ -279,6 +280,7 @@ exports.findRides = async (req, res) => {
         }
 
         const populate = (q) => q
+            .select("-passengers.verificationCode")
             .populate("vehicle_id")
             .populate("user_id", "name email phoneNumber role gender profilePicture ratings isDriverVerified")
             .populate("passengers.user_id", "name email phoneNumber");
@@ -397,6 +399,12 @@ exports.bookRide = async (req, res) => {
             });
         }
 
+        // Role segregation: Students can only book Student rides and Faculty can
+        // only book Faculty rides (enforced in search AND here against direct calls).
+        if (ride.role && req.user.role && ride.role !== req.user.role) {
+            return res.status(403).json({ message: `This ride is restricted to ${ride.role} members.` });
+        }
+
         // Women's-safety rule: male passengers cannot book female-only rides.
         // This is enforced in search, but MUST also be enforced here — a ride id
         // can be obtained out-of-band (shared link, cached list, or brute force),
@@ -448,7 +456,7 @@ exports.bookRide = async (req, res) => {
         // isn't already aboard — so two concurrent bookings can't oversell the
         // last seat (the classic read-modify-write race). 6-digit boarding code
         // matches the check-in verifier.
-        const verificationCode = String(Math.floor(100000 + Math.random() * 900000));
+        const verificationCode = crypto.randomInt(100000, 1000000).toString();
         // Lock the distance-based segment fare NOW (no charge taken — payment
         // happens after completion). Optional dropCoords = passenger's drop-off.
         const drop = req.body?.dropCoords && Number.isFinite(Number(req.body.dropCoords.lat))
@@ -531,7 +539,17 @@ exports.bookRide = async (req, res) => {
             });
         }
 
-        res.status(200).json({ message: "Ride booked successfully", ride });
+        // Never expose other passengers' boarding verification codes in the response.
+        const safeRide = ride.toObject ? ride.toObject() : { ...ride };
+        if (Array.isArray(safeRide.passengers)) {
+            safeRide.passengers = safeRide.passengers.map((p) => {
+                if (!p || typeof p !== "object") return p;
+                const { verificationCode: _vc, ...rest } = p;
+                return rest;
+            });
+        }
+
+        res.status(200).json({ message: "Ride booked successfully", ride: maskRideContacts(safeRide, userId) });
 
     } catch (error) {
         res.status(500).json({ message: "Server error", error: error.message });
@@ -598,14 +616,20 @@ exports.cancelRide = async (req, res) => {
         const restoreSeats = (passengerBooking && typeof passengerBooking === "object" && passengerBooking.seats)
             ? passengerBooking.seats
             : 1;
+        const cancelFilter = isOldFormat
+            ? { _id: rideId, passengers: userId }
+            : { _id: rideId, "passengers.user_id": userId };
         const updated = await Ride.findOneAndUpdate(
-            { _id: rideId },
+            cancelFilter,
             isOldFormat
                 ? { $pull: { passengers: userId }, $inc: { seatsAvailable: restoreSeats } }
                 : { $pull: { passengers: { user_id: userId } }, $inc: { seatsAvailable: restoreSeats } },
             { new: true }
         );
-        const result = updated || ride;
+        if (!updated) {
+            return res.status(409).json({ message: "Booking was already cancelled." });
+        }
+        const result = updated;
         // Flip back to Available if it had been marked full.
         if (result.status === "Booked" && result.seatsAvailable > 0) {
             await Ride.updateOne({ _id: rideId }, { $set: { status: "Available" } });
@@ -703,6 +727,7 @@ exports.getRideHistory = async (req, res) => {
             $or: [{ user_id: userId }, { 'passengers.user_id': userId }],
             status: "Completed"
         })
+            .select("-passengers.verificationCode")
             .populate('user_id', 'name email phoneNumber role profilePicture ratings isDriverVerified')
             .populate('vehicle_id')
             .populate('passengers.user_id', 'name email phoneNumber profilePicture ratings')
@@ -731,6 +756,7 @@ exports.getUserRides = async (req, res) => {
         }
 
         const rides = await Ride.find({ user_id: userId })
+            .select("-passengers.verificationCode")
             .populate('vehicle_id')
             .populate('user_id', 'name email phoneNumber role profilePicture ratings isDriverVerified')
             .populate('passengers.user_id', 'name email phoneNumber profilePicture ratings')
@@ -758,6 +784,7 @@ exports.getMyBookings = async (req, res) => {
     try {
         // Find rides where user is in the passengers array
         const rides = await Ride.find({ 'passengers.user_id': userId })
+            .select("-passengers.verificationCode")
             .populate('vehicle_id')
             .populate('user_id', 'name email phoneNumber role profilePicture ratings isDriverVerified')
             .populate('passengers.user_id', 'name email phoneNumber profilePicture ratings')
@@ -799,6 +826,12 @@ exports.deleteRide = async (req, res) => {
 
         if (ride.status === "Cancelled") {
             return res.status(400).json({ message: "This ride is already cancelled" });
+        }
+        if (ride.status === "Completed") {
+            return res.status(400).json({ message: "A completed ride cannot be cancelled." });
+        }
+        if (ride.tracking?.state === "in_progress") {
+            return res.status(400).json({ message: "An in-progress ride cannot be cancelled. Complete the ride or contact support." });
         }
 
         // Snapshot passengers before clearing so we can notify them.
@@ -885,17 +918,23 @@ exports.removePassenger = async (req, res) => {
             ? passengerBooking.seats
             : 1;
         const isOldFormat = !(passengerBooking && typeof passengerBooking === "object" && passengerBooking.user_id);
+        const removeFilter = isOldFormat
+            ? { _id: rideId, passengers: passengerId }
+            : { _id: rideId, "passengers.user_id": passengerId };
         const updated = await Ride.findOneAndUpdate(
-            { _id: rideId },
+            removeFilter,
             isOldFormat
                 ? { $pull: { passengers: passengerId }, $inc: { seatsAvailable: removedSeats } }
                 : { $pull: { passengers: { user_id: passengerId } }, $inc: { seatsAvailable: removedSeats } },
             { new: true }
         );
-        const result = updated || ride;
+        if (!updated) {
+            return res.status(409).json({ message: "Passenger was already removed." });
+        }
+        const result = updated;
 
-        // Update ride status if no passengers left.
-        if ((result.passengers || []).length === 0 && result.status === "Booked") {
+        // Flip back to Available whenever seats are freed on a previously full ride.
+        if (result.status === "Booked" && result.seatsAvailable > 0) {
             await Ride.updateOne({ _id: rideId }, { $set: { status: "Available" } });
             result.status = "Available";
         }
@@ -916,6 +955,7 @@ exports.removePassenger = async (req, res) => {
 
         // Populate the response
         const updatedRide = await Ride.findById(rideId)
+            .select("-passengers.verificationCode")
             .populate('vehicle_id')
             .populate('user_id', 'name email phoneNumber role profilePicture ratings isDriverVerified')
             .populate('passengers.user_id', 'name email phoneNumber profilePicture ratings')

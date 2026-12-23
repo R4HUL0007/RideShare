@@ -616,13 +616,17 @@ exports.paymentEscrowAction = async (req, res) => {
         const payment = await Payment.findById(id);
         if (!payment) return res.status(404).json({ message: "Payment not found" });
         if (payment.status !== "Successful") return res.status(400).json({ message: "Only successful payments have escrow to act on." });
+        if (payment.method === "cash" || payment.escrowStatus === "none") {
+            return res.status(400).json({ message: "Cash payments do not hold escrow funds." });
+        }
 
         if (action === "release") {
-            if (!["held", "awaiting_completion"].includes(payment.escrowStatus)) {
+            if (!["held", "awaiting_completion", "disputed"].includes(payment.escrowStatus)) {
                 return res.status(400).json({ message: `Cannot release escrow in '${payment.escrowStatus}' state.` });
             }
             const { _releaseEscrow } = require("./paymentController");
-            await _releaseEscrow(payment, "admin", { io, users });
+            const updated = await _releaseEscrow(payment, "admin", { io, users });
+            if (updated) payment.escrowStatus = updated.escrowStatus;
         } else {
             if (!["held", "awaiting_completion", "disputed"].includes(payment.escrowStatus)) {
                 return res.status(400).json({ message: `Cannot refund escrow in '${payment.escrowStatus}' state.` });

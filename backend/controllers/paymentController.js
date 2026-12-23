@@ -183,10 +183,10 @@ exports.verifyPayment = async (req, res) => {
         // Flag the passenger's booking as paid + link the payment.
         await Ride.updateOne(
             { _id: payment.ride_id, "passengers.user_id": userId },
-            { $set: { "passengers.$.paymentStatus": "paid", "passengers.$.payment_id": payment._id } }
+            { $set: { "passengers.$.paymentStatus": "paid", "passengers.$.paymentMethod": "online", "passengers.$.payment_id": payment._id } }
         );
 
-        const ride = await Ride.findById(payment.ride_id).lean();
+        const ride = await Ride.findById(payment.ride_id).select("-passengers.verificationCode").lean();
         const dest = ride?.destination || "your destination";
 
         // 3. Notifications (user-scoped).
@@ -450,12 +450,15 @@ exports.getReceipt = async (req, res) => {
  */
 async function releaseEscrow(payment, type, { io, users } = {}) {
     if (!payment) return null;
-    // Atomic, idempotent transition: only the writer that actually flips
-    // held/awaiting_completion -> released proceeds. A payment that was disputed
-    // or already released won't match the filter, so it can't be paid twice and
-    // a dispute raised mid-sweep is never released.
+    // Atomic, idempotent transition: only the writer that actually flips a
+    // releasable state -> released proceeds. Auto-release & passenger confirm
+    // can NEVER release a disputed payment; only an explicit admin resolution
+    // ("admin") may release a disputed payment back to the driver.
+    const allowedFrom = type === "admin"
+        ? ["held", "awaiting_completion", "disputed"]
+        : ["held", "awaiting_completion"];
     const updated = await Payment.findOneAndUpdate(
-        { _id: payment._id, escrowStatus: { $in: ["held", "awaiting_completion"] } },
+        { _id: payment._id, method: { $ne: "cash" }, escrowStatus: { $in: allowedFrom } },
         { $set: { escrowStatus: "released", releaseType: type, escrowReleasedAt: new Date() } },
         { new: true }
     );
@@ -652,6 +655,9 @@ exports.raiseDispute = async (req, res) => {
         if (payment.status !== "Successful") {
             return res.status(400).json({ message: "Only paid bookings can be disputed." });
         }
+        if (payment.method === "cash" || payment.escrowStatus === "none") {
+            return res.status(400).json({ message: "Cash payments are settled directly with the driver and cannot be disputed through escrow." });
+        }
         if (payment.escrowStatus === "released") {
             return res.status(409).json({ message: "This payment has already been released and can't be disputed." });
         }
@@ -662,9 +668,22 @@ exports.raiseDispute = async (req, res) => {
             return res.status(409).json({ message: "A dispute is already open for this payment." });
         }
 
-        // Freeze the escrow.
-        payment.escrowStatus = "disputed";
-        await payment.save();
+        // Atomically freeze the escrow so a concurrent auto-release or confirm
+        // cannot race with the dispute.
+        const frozen = await Payment.findOneAndUpdate(
+            {
+                _id: payment._id,
+                user_id: userId,
+                status: "Successful",
+                method: { $ne: "cash" },
+                escrowStatus: { $in: ["held", "awaiting_completion"] },
+            },
+            { $set: { escrowStatus: "disputed" } },
+            { new: true }
+        );
+        if (!frozen) {
+            return res.status(409).json({ message: "This payment can no longer be disputed." });
+        }
 
         const dispute = await Dispute.create({
             payment_id: payment._id,
@@ -699,7 +718,7 @@ exports.raiseDispute = async (req, res) => {
             link: { tab: "payments" },
         });
 
-        res.status(201).json({ message: "Dispute raised", dispute, payment });
+        res.status(201).json({ message: "Dispute raised", dispute, payment: frozen });
     } catch (error) {
         if (error.code === 11000) {
             return res.status(409).json({ message: "A dispute already exists for this payment." });

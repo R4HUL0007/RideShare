@@ -166,13 +166,18 @@ async function getEscrowBalance(_args, ctx) {
 async function searchRides(args, ctx) {
     const id = uid(ctx);
 
+    // Enforce the same role segregation and women's-safety rules as /api/rides
+    // so the AI assistant never surfaces restricted rides.
+    const roleFilter = ctx?.user?.role ? { role: ctx.user.role } : {};
+    const genderFilter = ctx?.user?.gender === "Male" ? { gender_preference: { $ne: "Female" } } : {};
+
     // Smart Route Matching path: when the caller supplies destination coords
     // (e.g. a future geocoding step in the assistant), rank by route overlap /
     // nearby destination and include a match score + reason.
     const dLat = Number(args?.destLat), dLng = Number(args?.destLng);
     if (Number.isFinite(dLat) && Number.isFinite(dLng)) {
         const { rankRides } = require("../../utils/routeMatch");
-        const filter = { status: "Available", seatsAvailable: { $gte: 1 } };
+        const filter = { status: "Available", seatsAvailable: { $gte: 1 }, ...roleFilter, ...genderFilter };
         if (id) filter.user_id = { $ne: id };
         const candidates = await Ride.find(filter)
             .select("source destination timing seatsAvailable pricePerPerson user_id vehicle_id sourceCoords destinationCoords route")
@@ -206,7 +211,7 @@ async function searchRides(args, ctx) {
         };
     }
 
-    const filter = { status: "Available", seatsAvailable: { $gte: 1 } };
+    const filter = { status: "Available", seatsAvailable: { $gte: 1 }, ...roleFilter, ...genderFilter };
     if (args?.destination) filter.destination = new RegExp(escapeRx(args.destination), "i");
     if (id) filter.user_id = { $ne: id }; // never show the user's own rides
     const hasTimeFilter = args?.afterHour != null;
@@ -255,7 +260,7 @@ async function recommendRides(_args, ctx) {    const id = uid(ctx);
     if (!id) return { ok: false, message: "You need to be signed in." };
     try {
         const { recommendRidesForPassenger } = require("../../utils/recommendation");
-        const { items, profile } = await recommendRidesForPassenger(id, ctx.user?.role, { limit: 5 });
+        const { items, profile } = await recommendRidesForPassenger(id, ctx.user?.role, { limit: 5, gender: ctx.user?.gender });
         if (!items || items.length === 0) {
             return { ok: true, empty: true, message: "I don't have enough of your travel history yet to personalize recommendations. Book or search a few rides and I'll suggest rides on your usual routes." };
         }

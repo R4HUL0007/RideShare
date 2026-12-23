@@ -1,7 +1,7 @@
 const express = require("express");
 const pr = require("../controllers/personalRideController");
 const { protect } = require("../middleware/authMiddleware");
-const { requireAdmin } = require("../middleware/adminMiddleware");
+const { requireAdmin, requireAdminRole } = require("../middleware/adminMiddleware");
 const { rateLimit } = require("../middleware/rateLimit");
 
 const router = express.Router();
@@ -14,7 +14,7 @@ router.get("/admin/list", protect, requireAdmin, pr.adminList);
 router.get("/admin/ledger", protect, requireAdmin, pr.adminLedger);
 router.get("/admin/settlements", protect, requireAdmin, pr.adminSettlements);
 router.get("/admin/dashboard", protect, requireAdmin, pr.adminDashboard);
-router.post("/admin/run-settlement", protect, requireAdmin, pr.adminRunSettlement);
+router.post("/admin/run-settlement", protect, requireAdmin, requireAdminRole("super_admin"), pr.adminRunSettlement);
 router.post("/admin/:id/cancel", protect, requireAdmin, pr.adminCancel);
 
 // ---- Passenger ----

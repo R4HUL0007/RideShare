@@ -7,6 +7,7 @@
 // confirmation reuses the escrow confirm). All endpoints are participant-scoped.
 // =======================================================
 
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Ride = require("../models/Ride");
 const User = require("../models/User");
@@ -32,7 +33,7 @@ function genCode(ride) {
     const min = 10 ** (OTP_LEN - 1);
     const span = 9 * min;
     let code;
-    do { code = String(Math.floor(min + Math.random() * span)); } while (used.has(code));
+    do { code = String(crypto.randomInt(min, min + span)); } while (used.has(code));
     return code;
 }
 

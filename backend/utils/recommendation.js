@@ -97,20 +97,25 @@ function dedupeRecent(booked, searches) {
  * Passenger recommendations: available rides matching the user's favorite
  * routes, scored by relevance. Reuses the route-matching engine for proximity.
  */
-async function recommendRidesForPassenger(userId, role, { limit = 8 } = {}) {
+async function recommendRidesForPassenger(userId, role, { limit = 8, gender } = {}) {
     const profile = await buildProfile(userId);
     if (profile.favoriteRoutes.length === 0) {
         return { items: [], profile };
     }
 
-    // Candidate pool: available rides for the user's role, not their own.
-    const candidates = await Ride.find({
+    // Candidate pool: available rides for the user's role, not their own,
+    // respecting the women's-safety filter for male passengers.
+    const candidateQuery = {
         status: "Available",
         role,
         seatsAvailable: { $gte: 1 },
         user_id: { $ne: new mongoose.Types.ObjectId(userId) },
-    })
-        .select("source destination destinationCoords sourceCoords timing seatsAvailable pricePerPerson user_id vehicle_id route passengers")
+    };
+    if (gender === "Male") {
+        candidateQuery.gender_preference = { $ne: "Female" };
+    }
+    const candidates = await Ride.find(candidateQuery)
+        .select("source destination destinationCoords sourceCoords timing seatsAvailable pricePerPerson user_id vehicle_id route passengers.user_id passengers.seats")
         .populate("user_id", "name ratings isDriverVerified")
         .populate("vehicle_id", "make model vehicleType")
         .limit(300)

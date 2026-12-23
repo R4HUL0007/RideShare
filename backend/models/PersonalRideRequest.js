@@ -113,5 +113,10 @@ const PersonalRideRequestSchema = new mongoose.Schema(
 
 PersonalRideRequestSchema.index({ status: 1, createdAt: -1 });
 PersonalRideRequestSchema.index({ driver_id: 1, status: 1 });
+// Prevent reusing the same Razorpay payment ID across multiple rides.
+PersonalRideRequestSchema.index(
+    { "payment.razorpayPaymentId": 1 },
+    { unique: true, partialFilterExpression: { "payment.razorpayPaymentId": { $type: "string", $gt: "" } } }
+);
 
 module.exports = mongoose.model("PersonalRideRequest", PersonalRideRequestSchema);

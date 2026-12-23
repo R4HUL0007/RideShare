@@ -216,10 +216,11 @@ exports.sendMessage = async (req, res) => {
         return res.status(400).json({ message: "Message text is required" });
     }
 
-    // Moderate text messages: strip phone numbers (anti-circumvention of contact
-    // masking) and mask abuse/violence. Location labels are provider-geocoded.
+    // Moderate text messages AND location addresses: strip phone numbers
+    // (anti-circumvention of contact masking) and mask abuse/violence.
+    const rawLocationAddr = isLocation ? String(location?.address || "").trim().slice(0, 300) : "";
     const moderated = isLocation
-        ? { text: null, redactedPhone: false, profane: false }
+        ? (rawLocationAddr ? moderateMessage(rawLocationAddr) : { text: "", redactedPhone: false, profane: false })
         : moderateMessage(text.trim());
     const safeText = moderated.text;
     const contactRedacted = moderated.redactedPhone;
@@ -246,13 +247,13 @@ exports.sendMessage = async (req, res) => {
             sender: userId,
             receiver: counterpartId,
             type: isLocation ? "location" : "text",
-            text: isLocation ? (location?.address?.trim() || "📍 Shared location") : safeText,
+            text: isLocation ? (safeText || "📍 Shared location") : safeText,
         };
         if (isLocation) {
             doc.location = {
                 lat: Number(location.lat),
                 lng: Number(location.lng),
-                address: location?.address?.trim() || "",
+                address: safeText || "",
             };
         }
 

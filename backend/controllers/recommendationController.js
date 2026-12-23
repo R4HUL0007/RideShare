@@ -21,7 +21,7 @@ const { cacheWrap } = require("../utils/cache");
  */
 exports.passenger = async (req, res) => {
     try {
-        const { items, profile } = await recommendRidesForPassenger(req.user._id, req.user.role, { limit: 8 });
+        const { items, profile } = await recommendRidesForPassenger(req.user._id, req.user.role, { limit: 8, gender: req.user.gender });
         // Log impressions (fire-and-forget).
         try {
             RecommendationEvent.insertMany(

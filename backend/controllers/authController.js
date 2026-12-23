@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
+const PendingSignup = require("../models/PendingSignup");
 const { sendOTPEmail } = require("../utils/emailService");
 const { isSafeHttpUrl } = require("../utils/sanitize");
 const { isApitxtEnabled, sendApitxtOtp } = require("../config/apitxt");
@@ -81,9 +82,10 @@ const setOtpForUser = async (userId, otp, otpExpiry) => {
 exports.registerUser = async (req, res) => {
     let { name, username, email, password, phoneNumber, role, gender } = req.body;
     // Coerce identity fields to strings (defense in depth on top of the global
-    // operator sanitizer) so query/string operations can't be subverted.
-    email = email == null ? "" : String(email);
-    username = username == null ? "" : String(username);
+    // operator sanitizer) and normalize email case so duplicates with mixed
+    // casing can't slip past unique checks.
+    email = email == null ? "" : String(email).trim().toLowerCase();
+    username = username == null ? "" : String(username).trim();
 
     try {
         // Validate phone number format (10 digits)
@@ -124,24 +126,28 @@ exports.registerUser = async (req, res) => {
         const otpHash = await bcrypt.hash(otp, 10);
         const OTP_TTL_SEC = 600; // 10 minutes
 
-        // Do NOT create the account yet. Carry the registration data + a HASHED
-        // OTP in a short-lived, signed "pending signup" token. The account is
-        // created only after the OTP is confirmed at /verify-otp. This keeps
-        // unverified accounts out of the database (mirrors the Google flow).
+        // Do NOT create the User account yet. Store the pending signup + HASHED
+        // OTP server-side (with a TTL) and hand the client a signed JWT carrying
+        // only the pending record id — never expose otpHash or passwordHash in
+        // a client-readable JWT.
+        const pendingDoc = await PendingSignup.create({
+            kind: "local_pending_signup",
+            name,
+            username,
+            email,
+            phoneNumber,
+            role,
+            gender,
+            passwordHash: hashedPassword,
+            otpHash,
+            attempts: 0,
+            expiresAt: new Date(Date.now() + OTP_TTL_SEC * 1000),
+        });
+
         const pendingToken = jwt.sign(
-            {
-                kind: "local_pending_signup",
-                name,
-                username,
-                email,
-                phoneNumber,
-                role,
-                gender,
-                passwordHash: hashedPassword,
-                otpHash,
-            },
+            { kind: "local_pending_signup", pendingId: String(pendingDoc._id) },
             process.env.JWT_SECRET,
-            { expiresIn: OTP_TTL_SEC }
+            { algorithm: "HS256", expiresIn: OTP_TTL_SEC }
         );
 
         // Send OTP email (plaintext code — only the hash is carried in the token).
@@ -172,23 +178,35 @@ exports.registerUser = async (req, res) => {
 // Verify OTP
 exports.verifyOTP = async (req, res) => {
     const { otp, pendingToken } = req.body;
-    const email = req.body.email == null ? "" : String(req.body.email);
+    const email = req.body.email == null ? "" : String(req.body.email).trim().toLowerCase();
 
     try {
         // ---- New flow: pending-signup token (account not yet in the DB) ----
         if (pendingToken) {
-            let pending;
+            let decoded;
             try {
-                pending = jwt.verify(pendingToken, process.env.JWT_SECRET);
+                decoded = jwt.verify(pendingToken, process.env.JWT_SECRET, { algorithms: ["HS256"] });
             } catch (err) {
                 return res.status(400).json({ message: "Your sign-up session expired. Please register again." });
             }
-            if (pending.kind !== "local_pending_signup") {
+            if (decoded.kind !== "local_pending_signup" || !decoded.pendingId) {
                 return res.status(400).json({ message: "Invalid sign-up session" });
+            }
+
+            const pending = await PendingSignup.findById(decoded.pendingId);
+            if (!pending || pending.kind !== "local_pending_signup" || pending.expiresAt < new Date()) {
+                return res.status(400).json({ message: "Your sign-up session expired. Please register again." });
             }
 
             const otpMatches = await bcrypt.compare(String(otp || ""), pending.otpHash);
             if (!otpMatches) {
+                const attempts = (pending.attempts || 0) + 1;
+                if (attempts >= OTP_MAX_ATTEMPTS) {
+                    await PendingSignup.deleteOne({ _id: pending._id });
+                    return res.status(429).json({ message: "Too many incorrect attempts. Please register again." });
+                }
+                pending.attempts = attempts;
+                await pending.save();
                 return res.status(400).json({ message: "Invalid OTP" });
             }
 
@@ -197,6 +215,7 @@ exports.verifyOTP = async (req, res) => {
                 $or: [{ email: pending.email }, { username: pending.username }],
             });
             if (existing) {
+                await PendingSignup.deleteOne({ _id: pending._id });
                 if (existing.email === pending.email) {
                     return res.status(400).json({ message: "Email already registered" });
                 }
@@ -214,6 +233,7 @@ exports.verifyOTP = async (req, res) => {
                 gender: pending.gender,
                 isVerified: true,
             });
+            await PendingSignup.deleteOne({ _id: pending._id });
 
             return issueSession(req, res, user, "Email verified successfully!");
         }
@@ -268,41 +288,41 @@ exports.verifyOTP = async (req, res) => {
 // Resend OTP
 exports.resendOTP = async (req, res) => {
     const { pendingToken } = req.body;
-    const email = req.body.email == null ? "" : String(req.body.email);
+    const email = req.body.email == null ? "" : String(req.body.email).trim().toLowerCase();
 
     try {
         // ---- New flow: re-issue a fresh OTP + pending token (no DB account) ----
         if (pendingToken) {
-            let pending;
+            let decoded;
             try {
                 // Allow resending even if the previous token has just expired —
                 // the signature is still validated, only the exp claim is ignored.
-                pending = jwt.verify(pendingToken, process.env.JWT_SECRET, { ignoreExpiration: true });
+                decoded = jwt.verify(pendingToken, process.env.JWT_SECRET, { algorithms: ["HS256"], ignoreExpiration: true });
             } catch (err) {
                 return res.status(400).json({ message: "Your sign-up session is invalid. Please register again." });
             }
-            if (pending.kind !== "local_pending_signup") {
+            if (decoded.kind !== "local_pending_signup" || !decoded.pendingId) {
                 return res.status(400).json({ message: "Invalid sign-up session" });
+            }
+
+            const pending = await PendingSignup.findById(decoded.pendingId);
+            if (!pending || pending.kind !== "local_pending_signup") {
+                return res.status(400).json({ message: "Your sign-up session expired. Please register again." });
             }
 
             const otp = generateOTP();
             const otpHash = await bcrypt.hash(otp, 10);
             const OTP_TTL_SEC = 600; // 10 minutes
 
+            pending.otpHash = otpHash;
+            pending.attempts = 0;
+            pending.expiresAt = new Date(Date.now() + OTP_TTL_SEC * 1000);
+            await pending.save();
+
             const freshToken = jwt.sign(
-                {
-                    kind: "local_pending_signup",
-                    name: pending.name,
-                    username: pending.username,
-                    email: pending.email,
-                    phoneNumber: pending.phoneNumber,
-                    role: pending.role,
-                    gender: pending.gender,
-                    passwordHash: pending.passwordHash,
-                    otpHash,
-                },
+                { kind: "local_pending_signup", pendingId: String(pending._id) },
                 process.env.JWT_SECRET,
-                { expiresIn: OTP_TTL_SEC }
+                { algorithm: "HS256", expiresIn: OTP_TTL_SEC }
             );
 
             await sendOTPEmail(pending.email, otp, "verification");
@@ -341,7 +361,7 @@ exports.resendOTP = async (req, res) => {
 // Login User - Check verification and use httpOnly cookies
 exports.loginUser = async (req, res) => {
     const { password } = req.body;
-    const email = req.body.email == null ? "" : String(req.body.email);
+    const email = req.body.email == null ? "" : String(req.body.email).trim().toLowerCase();
 
     try {
         if (!email || !password) {
@@ -377,7 +397,7 @@ exports.loginUser = async (req, res) => {
 
 // Forgot Password - Send OTP
 exports.forgotPassword = async (req, res) => {
-    const email = req.body.email == null ? "" : String(req.body.email);
+    const email = req.body.email == null ? "" : String(req.body.email).trim().toLowerCase();
 
     try {
         const user = await User.findOne({ email });
@@ -405,7 +425,7 @@ exports.forgotPassword = async (req, res) => {
 // Reset Password - Verify OTP and reset
 exports.resetPassword = async (req, res) => {
     const { otp, newPassword } = req.body;
-    const email = req.body.email == null ? "" : String(req.body.email);
+    const email = req.body.email == null ? "" : String(req.body.email).trim().toLowerCase();
 
     try {
         if (!newPassword || newPassword.length < 6) {
@@ -554,28 +574,31 @@ exports.googleAuth = async (req, res) => {
             return res.status(400).json({ message: "Username already taken" });
         }
 
-        // 6. Do NOT create the account yet. Email an OTP and hand the client a
-        //    short-lived, signed "pending signup" token that carries the verified
-        //    Google identity, the chosen profile, and a HASHED OTP. The account
-        //    is created only after the OTP is confirmed at /google/verify.
+        // 6. Do NOT create the User account yet. Store the pending Google signup
+        //    + HASHED OTP server-side (with a TTL) and return a signed JWT
+        //    containing only the pending record id (never expose otpHash).
         const otp = generateOTP();
         const otpHash = await bcrypt.hash(otp, 10);
         const OTP_TTL_SEC = 180; // 3 minutes
 
+        const pendingDoc = await PendingSignup.create({
+            kind: "google_pending_signup",
+            googleId,
+            email,
+            name: googleName || username,
+            username: String(username).trim(),
+            phoneNumber,
+            role,
+            gender,
+            otpHash,
+            attempts: 0,
+            expiresAt: new Date(Date.now() + OTP_TTL_SEC * 1000),
+        });
+
         const pendingToken = jwt.sign(
-            {
-                kind: "google_pending_signup",
-                googleId,
-                email,
-                name: googleName || username,
-                username,
-                phoneNumber,
-                role,
-                gender,
-                otpHash,
-            },
+            { kind: "google_pending_signup", pendingId: String(pendingDoc._id) },
             process.env.JWT_SECRET,
-            { expiresIn: OTP_TTL_SEC }
+            { algorithm: "HS256", expiresIn: OTP_TTL_SEC }
         );
 
         await sendOTPEmail(email, otp, "verification");
@@ -608,19 +631,31 @@ exports.verifyGoogleSignup = async (req, res) => {
         }
 
         // 1. Decode + validate the signed pending-signup token.
-        let pending;
+        let decoded;
         try {
-            pending = jwt.verify(pendingToken, process.env.JWT_SECRET);
+            decoded = jwt.verify(pendingToken, process.env.JWT_SECRET, { algorithms: ["HS256"] });
         } catch (err) {
             return res.status(400).json({ message: "Your sign-up session expired. Please start again." });
         }
-        if (pending.kind !== "google_pending_signup") {
+        if (decoded.kind !== "google_pending_signup" || !decoded.pendingId) {
             return res.status(400).json({ message: "Invalid sign-up session" });
         }
 
-        // 2. Check the OTP against the hash embedded in the token.
+        const pending = await PendingSignup.findById(decoded.pendingId);
+        if (!pending || pending.kind !== "google_pending_signup" || pending.expiresAt < new Date()) {
+            return res.status(400).json({ message: "Your sign-up session expired. Please start again." });
+        }
+
+        // 2. Check the OTP against the server-side hash with a brute-force cap.
         const otpMatches = await bcrypt.compare(String(otp), pending.otpHash);
         if (!otpMatches) {
+            const attempts = (pending.attempts || 0) + 1;
+            if (attempts >= OTP_MAX_ATTEMPTS) {
+                await PendingSignup.deleteOne({ _id: pending._id });
+                return res.status(429).json({ message: "Too many incorrect attempts. Please start again." });
+            }
+            pending.attempts = attempts;
+            await pending.save();
             return res.status(400).json({ message: "Invalid OTP" });
         }
 
@@ -629,6 +664,7 @@ exports.verifyGoogleSignup = async (req, res) => {
             $or: [{ email: pending.email }, { username: pending.username }],
         });
         if (existing) {
+            await PendingSignup.deleteOne({ _id: pending._id });
             if (existing.email === pending.email && existing.isVerified) {
                 // Already created & verified → just log them in.
                 return issueAuthResponse(req, res, existing, "Login successful");
@@ -650,6 +686,7 @@ exports.verifyGoogleSignup = async (req, res) => {
             gender: pending.gender,
             isVerified: true,
         });
+        await PendingSignup.deleteOne({ _id: pending._id });
 
         return issueAuthResponse(req, res, user, "Account created successfully");
     } catch (error) {
@@ -949,7 +986,14 @@ exports.updateProfile = async (req, res) => {
             if (!["Male", "Female"].includes(gender)) {
                 return res.status(400).json({ message: "Invalid gender" });
             }
-            updates.gender = gender;
+            // Gender drives the women-only ride safety filter, so users cannot
+            // self-mutate it after registration. Submitting the existing value
+            // (e.g. from a full profile form) is a harmless no-op.
+            if (req.user.gender && gender !== req.user.gender) {
+                return res.status(403).json({
+                    message: "Gender cannot be changed from profile settings. Please contact support if this was entered incorrectly.",
+                });
+            }
         }
         if (profilePicture !== undefined) {
             if (profilePicture && !isSafeHttpUrl(profilePicture)) {
