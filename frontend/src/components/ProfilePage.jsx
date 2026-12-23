@@ -606,11 +606,11 @@ const ProfilePage = ({ onOpenSidebar, onUserUpdated, onNavigate }) => {
 
             {/* ---------- Stats ---------- */}
             <section className="pf-stats pf-rise">
-                <StatBox accent="violet" icon={I.car} label="Rides Created" value={stats.created} sub="This is amazing!" />
-                <StatBox accent="blue" icon={I.ticket} label="Total Bookings" value={stats.bookings} sub={upcomingCount > 0 ? `${upcomingCount} upcoming` : "All caught up"} />
-                <StatBox accent="green" icon={I.checkC} label="Completed Trips" value={stats.completed} sub="Great going!" />
-                <StatBox accent="amber" icon={I.star} label="Average Rating" value={ratingCount ? ratingAvg.toFixed(1) : "—"} sub={`Based on ${ratingCount} review${ratingCount === 1 ? "" : "s"}`} />
-                <StatBox accent="violet" icon={I.rupee} label="Saved with RidexShare" value={`₹${moneySaved.toLocaleString("en-IN")}`} sub="Keep sharing!" />
+                <StatBox accent="violet" icon={I.car} label="Rides Offered" value={stats.created} />
+                <StatBox accent="blue" icon={I.ticket} label="Bookings" value={stats.bookings} sub={upcomingCount > 0 ? `${upcomingCount} upcoming` : null} />
+                <StatBox accent="green" icon={I.checkC} label="Completed" value={stats.completed} />
+                <StatBox accent="amber" icon={I.star} label="Avg Rating" value={ratingCount ? ratingAvg.toFixed(1) : "—"} sub={`${ratingCount} review${ratingCount === 1 ? "" : "s"}`} />
+                <StatBox accent="violet" icon={I.rupee} label="Total Saved" value={`₹${moneySaved.toLocaleString("en-IN")}`} />
             </section>
 
             {/* ---------- 3-column grid ---------- */}
@@ -703,7 +703,7 @@ const ProfilePage = ({ onOpenSidebar, onUserUpdated, onNavigate }) => {
                             {/* Lock-in note: verified numbers are locked from change for a period. */}
                             {!editing && phoneLocked && (
                                 <span className="pf-verify-hint" style={{ display: "block", marginTop: 4 }}>
-                                    🔒 Verified — you can change this number after {phoneUnlockAt.toLocaleDateString()}.
+                                    Verified — number locked until {phoneUnlockAt.toLocaleDateString()}.
                                 </span>
                             )}
 

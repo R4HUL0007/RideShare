@@ -133,7 +133,7 @@ function LocationMapModal({ loc, title, onClose }) {
                 </div>
                 <div className="ch-map-route">
                     {routeInfo ? (
-                        <span className="ch-map-route-info">🧭 {routeInfo.distance} · {routeInfo.duration} from your location</span>
+                        <span className="ch-map-route-info">{routeInfo.distance} · {routeInfo.duration} from your location</span>
                     ) : (
                         <span className="ch-map-route-info muted">{routeHint || "Finding route from your location…"}</span>
                     )}
@@ -162,7 +162,7 @@ function ConvItem({ conv, active, onClick }) {
                     {conv.ride?.source} → {conv.ride?.destination}
                 </span>
                 <span className="ch-conv-bottom">
-                    <span className="ch-conv-last">{conv.lastMessage ? (conv.lastMessage.type === "location" ? "📍 Location" : conv.lastMessage.text) : "No messages yet"}</span>
+                    <span className="ch-conv-last">{conv.lastMessage ? (conv.lastMessage.type === "location" ? "Shared location" : conv.lastMessage.text) : "No messages yet"}</span>
                     {conv.unread > 0 && <span className="ch-unread">{unreadLabel(conv.unread)}</span>}
                 </span>
             </span>

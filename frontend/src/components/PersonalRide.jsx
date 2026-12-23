@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import {
+    LuUsers, LuShieldCheck, LuStar, LuZap, LuMapPin, LuClock,
+    LuSmartphone, LuMessageSquare, LuPhone, LuShieldAlert, LuBanknote,
+} from "react-icons/lu";
 import MapsProvider from "./maps/MapsProvider";
 import LocationSearchBox from "./maps/LocationSearchBox";
 import CurrentLocationButton from "./maps/CurrentLocationButton";
@@ -210,13 +214,13 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                 </button>
                 <span className="rrq-head-icon">{CarIcon}</span>
                 <div className="rrq-head-text">
-                    <h1>Request a Ride</h1>
-                    <p>Get a driver to your door, on demand — pay by UPI when you arrive.</p>
+                    <h1>Request Personal Ride</h1>
+                    <p>On-demand campus pickup — pay via UPI or cash on arrival.</p>
                     {stats && (
                         <div className="rrq-head-stats">
                             <span><i className="rrq-live-dot" />{stats.driversOnline} Drivers Online</span>
                             <span className="rrq-sep">|</span>
-                            <span>⚡ Acceptance rate: {stats.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</span>
+                            <span>Acceptance rate: {stats.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</span>
                         </div>
                     )}
                 </div>
@@ -253,8 +257,8 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                                     </div>
                                 </div>
                                 <div className="rrq-summary-meta">
-                                    <span>📍 {estimate.distanceKm} km</span>
-                                    <span>🕒 {estimate.durationMin} mins</span>
+                                    <span><LuMapPin size={13} /> {estimate.distanceKm} km</span>
+                                    <span><LuClock size={13} /> {estimate.durationMin} mins</span>
                                     <span><i className="rrq-live-dot" /> {estimate.driversAvailable} nearby</span>
                                 </div>
                             </div>
@@ -266,10 +270,10 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                         <div className="rrq-nearby">
                             <div className="rrq-nearby-title"><i className="rrq-live-dot" /> Nearby Drivers</div>
                             <div className="rrq-nearby-grid">
-                                <div className="rrq-stat"><span className="rrq-stat-ic">👥</span><div><strong>{stats?.driversOnline ?? "—"}</strong><span>Drivers Online</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic">🛡️</span><div><strong>{stats?.verifiedDrivers ?? "—"}</strong><span>Verified Drivers</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic">⭐</span><div><strong>{stats?.avgRating ?? "—"}</strong><span>Avg Rating</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic">⚡</span><div><strong>{stats?.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</strong><span>Acceptance Rate</span></div></div>
+                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuUsers size={16} /></span><div><strong>{stats?.driversOnline ?? "—"}</strong><span>Online</span></div></div>
+                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuShieldCheck size={16} /></span><div><strong>{stats?.verifiedDrivers ?? "—"}</strong><span>Verified</span></div></div>
+                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuStar size={16} /></span><div><strong>{stats?.avgRating ?? "—"}</strong><span>Avg Rating</span></div></div>
+                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuZap size={16} /></span><div><strong>{stats?.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</strong><span>Acceptance</span></div></div>
                             </div>
                             <div className="rrq-radius-row">
                                 <span><i className="rrq-radius-dot" /> Request Radius: {stats?.radiusKm ?? estimate?.radiusKm ?? 10} km</span>
@@ -326,7 +330,7 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                             >
                                 <span className="rrq-broadcast-main">
                                     {phoneBlocked
-                                        ? "📱 Verify phone to request"
+                                        ? <><LuSmartphone size={15} style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />Verify phone to request</>
                                         : `${busy ? "Requesting…" : "Request Ride"}${selectedFare != null ? ` · ₹${selectedFare}` : ""}`}
                                 </span>
                                 <span className="rrq-broadcast-sub">
@@ -364,7 +368,7 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                             <div className="pr-driver">
                                 <span className="rrq-avatar">{initials(driver.name)}</span>
                                 <div className="pr-driver-meta">
-                                    <strong>{driver.name || "Driver"} {driver.isDriverVerified && "✅"}</strong>
+                                    <strong>{driver.name || "Driver"} {driver.isDriverVerified && <LuShieldCheck size={14} style={{ display: "inline", color: "#34d399", verticalAlign: "-2px" }} />}</strong>
                                     <span>{veh.make ? `${veh.make} ${veh.model} · ${veh.licensePlate || ""}` : active.vehicleType}</span>
                                     {driver.ratings?.driver?.average > 0 && <span className="pr-rating">★ {driver.ratings.driver.average.toFixed(1)}</span>}
                                 </div>
@@ -372,9 +376,9 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                             </div>
 
                             <div className="pr-actions">
-                                <button className="pr-action" onClick={() => onNavigate?.("chats")}>💬 Chat</button>
-                                {driver.phoneNumber && <a className="pr-action" href={`tel:${driver.phoneNumber}`}>📞 Call</a>}
-                                {status === "RIDE_STARTED" && <button className="pr-action danger" onClick={() => window.dispatchEvent(new CustomEvent("rs-assistant-open"))}>🆘 SOS</button>}
+                                <button className="pr-action" onClick={() => onNavigate?.("chats")}><LuMessageSquare size={14} /> Chat</button>
+                                {driver.phoneNumber && <a className="pr-action" href={`tel:${driver.phoneNumber}`}><LuPhone size={14} /> Call</a>}
+                                {status === "RIDE_STARTED" && <button className="pr-action danger" onClick={() => window.dispatchEvent(new CustomEvent("rs-assistant-open"))}><LuShieldAlert size={14} /> SOS</button>}
                             </div>
 
                             {/* OTP — passenger shares with driver to start */}
@@ -400,7 +404,7 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                                         <span className="rrq-broadcast-sub">Paid securely to RidexShare</span>
                                     </button>
                                     <button className="pr-action" onClick={payCash} disabled={paying} style={{ width: "100%", justifyContent: "center", marginTop: "0.6rem" }}>
-                                        💵 Pay with cash
+                                        <LuBanknote size={15} /> Pay with cash
                                     </button>
                                 </div>
                             )}

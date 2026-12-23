@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { LuTriangleAlert, LuIndianRupee } from "react-icons/lu";
 import { adminUnpaidRides } from "../../services/adminService";
 import { Badge, StatCard, fmtDateTime } from "./AdminUI";
 import { toast } from "react-toastify";
@@ -26,8 +27,8 @@ const AdminUnpaidRides = () => {
     return (
         <div>
             <div className="adm-stats">
-                <StatCard icon="💸" value={loading ? "—" : data.count} label="Unpaid Rides" sub="completed, awaiting payment" />
-                <StatCard icon="💰" value={loading ? "—" : `₹${data.totalOwed}`} label="Total Owed" sub="across all unpaid rides" />
+                <StatCard icon={<LuTriangleAlert size={18} />} value={loading ? "—" : data.count} label="Unpaid Rides" />
+                <StatCard icon={<LuIndianRupee size={18} />} value={loading ? "—" : `₹${data.totalOwed}`} label="Total Owed" />
             </div>
 
             <div className="adm-toolbar">
@@ -41,7 +42,7 @@ const AdminUnpaidRides = () => {
                 {loading ? (
                     <div className="adm-empty">Loading…</div>
                 ) : data.items.length === 0 ? (
-                    <div className="adm-empty">No unpaid completed rides. 🎉</div>
+                    <div className="adm-empty">No unpaid completed rides.</div>
                 ) : (
                     <table className="adm-table">
                         <thead>

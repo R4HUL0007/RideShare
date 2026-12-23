@@ -173,7 +173,7 @@ function BookingCard({ ride, status, seats, onView, onViewRoute, onTrack, onCanc
                                 {paying ? <><span className="mb-spin" /> Paying…</> : `Pay ₹${unpaidFare}`}
                             </button>
                             <button className="mb-act" onClick={() => onPayCash(ride)} disabled={paying} title="Settle in cash with your driver">
-                                💵 Pay cash
+                                Pay cash
                             </button>
                         </>
                     )}
@@ -611,59 +611,6 @@ const MyBookingsInner = ({ user, onOpenSidebar, onNavigate }) => {
                         </div>
                     )}
                 </div>
-
-                {/* Right rail */}
-                <aside className="mb-rail">
-                    {/* Quick Actions */}
-                    <section className="mb-rail-card">
-                        <h2 className="mb-rail-title">⚡ Quick Actions</h2>
-                        <button className="mb-qa" onClick={() => onNavigate?.("findRides")}>
-                            <span className="mb-qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg></span>
-                            <span className="mb-qa-text"><span className="mb-qa-title">Find a Ride</span><span className="mb-qa-sub">Search available rides near you</span></span>
-                            <svg className="mb-qa-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
-                        </button>
-                        <button className="mb-qa" onClick={() => onNavigate?.("myRides")}>
-                            <span className="mb-qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg></span>
-                            <span className="mb-qa-text"><span className="mb-qa-title">Your Rides</span><span className="mb-qa-sub">View rides posted by you</span></span>
-                            <svg className="mb-qa-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
-                        </button>
-                        <button className="mb-qa" onClick={() => onNavigate?.("rideHistory")}>
-                            <span className="mb-qa-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></span>
-                            <span className="mb-qa-text"><span className="mb-qa-title">Ride History</span><span className="mb-qa-sub">View your past bookings</span></span>
-                            <svg className="mb-qa-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
-                        </button>
-                    </section>
-
-                    {/* Booking Overview */}
-                    <section className="mb-rail-card">
-                        <h2 className="mb-rail-title">Booking Overview</h2>
-                        <ul className="mb-overview">
-                            <li className="mb-ov-row">
-                                <span className="mb-ov-k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11" /></svg> Total Distance</span>
-                                <span className="mb-ov-v">{loading ? "—" : `${totalDistanceKm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`}</span>
-                            </li>
-                            <li className="mb-ov-row">
-                                <span className="mb-ov-k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg> Total Spent</span>
-                                <span className="mb-ov-v">{loading ? "—" : `₹${totalSpent}`}</span>
-                            </li>
-                            <li className="mb-ov-row">
-                                <span className="mb-ov-k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M9.5 9.5h3.5a1.75 1.75 0 0 1 0 3.5H10a1.75 1.75 0 0 0 0 3.5h3.5" /></svg> Total Saved</span>
-                                <span className="mb-ov-v">{loading ? "—" : `₹${totalSavedInr}`}</span>
-                            </li>
-                            <li className="mb-ov-row">
-                                <span className="mb-ov-k"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6" /></svg> CO₂ Saved</span>
-                                <span className="mb-ov-v">{loading ? "—" : `${co2SavedKg.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`}</span>
-                            </li>
-                        </ul>
-                    </section>
-
-                    {/* Shared rides nudge */}
-                    <section className="mb-rail-card mb-shared" role="button" tabIndex={0} onClick={() => onNavigate?.("findRides")} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onNavigate?.("findRides")}>
-                        <span className="mb-shared-icon" aria-hidden="true">🌱</span>
-                        <h2 className="mb-rail-title">Save more with shared rides</h2>
-                        <p className="mb-shared-sub">Book shared rides and save more while contributing to a greener campus.</p>
-                    </section>
-                </aside>
             </div>
 
             {detailsEntry && (

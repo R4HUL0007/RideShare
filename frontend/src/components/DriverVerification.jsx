@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { LuCar, LuFileText, LuCircleCheck, LuClock } from "react-icons/lu";
 import { getMyVerification, submitVerification } from "../services/verificationService";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../utils/constants";
@@ -133,38 +134,26 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
 
     if (loading) return <div className="vf-root"><div className="vf-loading"><div className="vf-spin" /></div></div>;
 
-    /* ---- Verification process + benefits (always shown) ---- */
+    /* ---- Verification 4-step process tracker ---- */
     const infoSections = (
-        <div className="vf-info">
-            <section className="vf-info-card">
-                <h3 className="vf-info-title">Verification Process</h3>
-                <div className="vf-process">
-                    {PROCESS.map(([title, desc], i) => (
-                        <div key={i} className={`vf-step${i <= activeStep ? " done" : ""}`}>
-                            <span className="vf-step-icon">
-                                {i === 0 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18v-6M9 15l3-3 3 3" /></svg>
-                                    : i === 1 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                                        : i === 2 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
-                                            : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
-                            </span>
-                            <span className="vf-step-no">Step {i + 1}</span>
-                            <span className="vf-step-title">{title}</span>
-                            <span className="vf-step-desc">{desc}</span>
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            <section className="vf-info-card">
-                <h3 className="vf-info-title">Benefits of Verification</h3>
-                <ul className="vf-benefits">
-                    <li className="vf-benefit"><span className="vf-benefit-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg></span><div><span className="vf-benefit-title">Build Trust</span><span className="vf-benefit-sub">Verified drivers get more ride requests</span></div></li>
-                    <li className="vf-benefit"><span className="vf-benefit-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg></span><div><span className="vf-benefit-title">Higher Earnings</span><span className="vf-benefit-sub">Verified drivers earn more</span></div></li>
-                    <li className="vf-benefit"><span className="vf-benefit-icon violet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /></svg></span><div><span className="vf-benefit-title">Community Safety</span><span className="vf-benefit-sub">Helps us maintain a safe community</span></div></li>
-                    <li className="vf-benefit"><span className="vf-benefit-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6" /><path d="M8.21 13.89L7 22l5-3 5 3-1.21-8.11" /></svg></span><div><span className="vf-benefit-title">Priority Support</span><span className="vf-benefit-sub">Get faster support when you need it</span></div></li>
-                </ul>
-            </section>
-        </div>
+        <section className="vf-info-card">
+            <h3 className="vf-info-title">Verification Process</h3>
+            <div className="vf-process">
+                {PROCESS.map(([title, desc], i) => (
+                    <div key={i} className={`vf-step${i <= activeStep ? " done" : ""}`}>
+                        <span className="vf-step-icon">
+                            {i === 0 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18v-6M9 15l3-3 3 3" /></svg>
+                                : i === 1 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+                                    : i === 2 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
+                                        : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
+                        </span>
+                        <span className="vf-step-no">Step {i + 1}</span>
+                        <span className="vf-step-title">{title}</span>
+                        <span className="vf-step-desc">{desc}</span>
+                    </div>
+                ))}
+            </div>
+        </section>
     );
 
     return (
@@ -224,7 +213,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                         {/\.(jpg|jpeg|png|webp)$/i.test(dl.url) ? (
                                             <img src={dl.url} alt="DL" className="vf-preview-img" />
                                         ) : (
-                                            <a href={dl.url} target="_blank" rel="noopener noreferrer" className="vf-file-link">📄 {dl.fileName || "View document"}</a>
+                                            <a href={dl.url} target="_blank" rel="noopener noreferrer" className="vf-file-link"><LuFileText size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{dl.fileName || "View document"}</a>
                                         )}
                                         <button type="button" className="vf-remove-btn" onClick={() => setDl({ url: "", fileName: "" })}>Remove</button>
                                     </div>
@@ -265,7 +254,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                 const vehicleInfo = vehicles.find((v) => String(v._id) === String(vd.vehicle_id));
                                 return (
                                     <div key={vd.vehicle_id} className="vf-section">
-                                        <h3 className="vf-section-title">🚘 {vehicleInfo ? `${vehicleInfo.make} ${vehicleInfo.model}` : `Vehicle ${i + 1}`}</h3>
+                                        <h3 className="vf-section-title"><LuCar size={16} /> {vehicleInfo ? `${vehicleInfo.make} ${vehicleInfo.model}` : `Vehicle ${i + 1}`}</h3>
 
                                         <p className="vf-label">Registration Certificate (RC)</p>
                                         <div className="vf-upload-box">
@@ -274,7 +263,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                                     {/\.(jpg|jpeg|png|webp)$/i.test(vd.rc.url) ? (
                                                         <img src={vd.rc.url} alt="RC" className="vf-preview-img" />
                                                     ) : (
-                                                        <a href={vd.rc.url} target="_blank" rel="noopener noreferrer" className="vf-file-link">📄 {vd.rc.fileName || "View document"}</a>
+                                                        <a href={vd.rc.url} target="_blank" rel="noopener noreferrer" className="vf-file-link"><LuFileText size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{vd.rc.fileName || "View document"}</a>
                                                     )}
                                                     <button type="button" className="vf-remove-btn" onClick={() => {
                                                         const next = [...vehicleDocs]; next[i] = { ...next[i], rc: { url: "", fileName: "" } }; setVehicleDocs(next);
@@ -329,19 +318,19 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                     <div className="vf-form">
                         {status === "approved" && (
                             <div className="vf-approved-msg">
-                                <span>✅</span>
+                                <span><LuCircleCheck size={22} color="#34d399" /></span>
                                 <div>
                                     <strong>You're verified!</strong>
-                                    <p>You can create rides and passengers will see a verified badge on your profile.</p>
+                                    <p>You can publish rides and passengers see a verified badge on your profile.</p>
                                 </div>
                             </div>
                         )}
                         {status === "pending" && (
                             <div className="vf-pending-msg">
-                                <span>⏳</span>
+                                <span><LuClock size={22} color="#fbbf24" /></span>
                                 <div>
                                     <strong>Under Review</strong>
-                                    <p>Your documents are being reviewed by an admin. You'll receive a notification once a decision is made.</p>
+                                    <p>Your documents are being reviewed. You'll receive a notification once approved.</p>
                                 </div>
                             </div>
                         )}

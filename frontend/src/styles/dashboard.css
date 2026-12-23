@@ -23,10 +23,16 @@
 .dashboard-layout .rh-topbar,
 .dashboard-layout .cr-topbar,
 .dashboard-layout .dv-topbar,
+.dashboard-layout .vf-topbar,
+.dashboard-layout .sf-topbar,
+.dashboard-layout .sup-topbar,
+.dashboard-layout .su-topbar,
+.dashboard-layout .fbp-topbar,
+.dashboard-layout .rrq-head,
 .dashboard-layout .pf-topbar,
 .dashboard-layout .pay-topbar,
 .dashboard-layout .ch-win-head {
-  padding-right: clamp(3rem, 5vw, 3.5rem);
+  padding-right: clamp(3rem, 5vw, 3.75rem);
 }
 
 /* Base styles and reset */

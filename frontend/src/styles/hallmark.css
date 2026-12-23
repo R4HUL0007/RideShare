@@ -37,29 +37,29 @@ html, body {
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
 
-/* Editorial display typography on all page titles */
+/* Editorial display typography on all page titles (User + Admin) */
 .dh-hero-title, .dh-core-title, .rs-hero-headline,
-.fr-page-title, .cr-page-title, .rrp-title,
+.fr-page-title, .cr-page-title, .rrq-head-text h1, .rrp-title,
 .mb-page-title, .mr-page-title, .rh-page-title,
-.pay-page-title, .pf-page-title, .vm-page-title,
-.dv-page-title, .sf-page-title, .sup-page-title,
-.sus-page-title, .fb-title {
+.pay-page-title, .pf-topbar-title, .dv-page-title,
+.vf-title, .sf-title, .sup-title,
+.su-title, .fbp-title, .adm-page-title {
   font-family: var(--rs-font-display);
   letter-spacing: -0.025em;
 }
 
 /* ---------------- Unified Obsidian Canvas Across All Pages ---------------- */
-.dashboard-layout {
+.dashboard-layout, .adm-root {
   background: var(--rs-canvas) !important;
 }
 
-.fr-root, .cr-root, .rrp-page, .mb-root, .mr-root, .rh-root,
-.pay-root, .pf-root, .vm-root, .dv-root, .sf-root, .sup-root,
-.su-root, .ch-root, .fb-root {
+.fr-root, .cr-root, .rrq, .rrp-page, .mb-root, .mr-root, .rh-root,
+.pay-root, .pf-root, .dv-root, .vf-root, .sf-root, .sup-root,
+.su-root, .ch-root, .fbp-root, .adm-main {
   background:
-    radial-gradient(90% 45% at 50% -10%, rgba(255, 255, 255, 0.045) 0%, transparent 65%),
+    radial-gradient(90% 45% at 50% -10%, rgba(255, 255, 255, 0.038) 0%, transparent 65%),
     var(--rs-canvas) !important;
-  animation: rs-page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rs-page-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rs-page-in {
@@ -209,117 +209,112 @@ html, body {
 
 /* ---------------- App-Wide Card, 3D Hover & Icon Architecture ----------------
    Harmonizes surfaces, borders, 3D hover elevation, and replaces garish neon
-   gradient icon squares across EVERY page in the app (Payments, Earnings,
-   Ride History, My Bookings, My Rides, Profile, Verification, Safety,
-   Sustainability, Support, Vehicles, Find Rides, Create Ride, Personal Ride). */
-.fr-searchbar, .fr-card, .cr-card, .rrp-card,
-.mb-card, .mb-stat, .mr-card, .mr-stat,
-.rh-card, .rh-stat,
-.pay-card, .pay-stat, .payh-stat, .payh-feature, .payh-help, .payh-card, .payh-panel,
-.pf-card, .pf-stat, .vm-card, .dv-card, .vf-benefit,
-.sf-card, .sf-feature, .sf-ov-stat, .sf-stat,
-.sup-card, .su-card, .su-panel {
+   gradient icon squares across EVERY page in the app (User + Admin). */
+.fr-searchbar, .fr-card, .cr-card, .rrp-card, .rrq-map-card, .rrq-nearby,
+.mb-card, .mb-stat, .mb-filterbar, .mr-card, .mr-stat, .mr-filterbar, .mr-upcoming,
+.rh-card, .rh-stat, .rh-filters,
+.pay-card, .pay-stat, .payh-stat, .payh-filterbar, .pay-summary-block, .payh-empty-card,
+.pf-card, .pf-stat, .dv-card, .dv-stat, .dv-hero,
+.vf-banner, .vf-dl-card, .vf-section, .vf-info-card,
+.sf-card, .sf-feature, .sf-ov-stat, .sf-stat, .sf-contact-card, .sf-guide-item,
+.sup-list, .sup-thread, .su-card, .su-panel, .su-hero, .fbp-card,
+.adm-stat, .adm-panel, .adm-table-card, .adm-toolbar {
   background: linear-gradient(180deg, #141418 0%, #101013 100%) !important;
   border: 1px solid var(--rs-border) !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 28px -18px rgba(0, 0, 0, 0.78) !important;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.2s ease,
-              box-shadow 0.25s ease !important;
+              box-shadow 0.22s ease !important;
 }
 
-/* Tactile 3D lift + specular top highlight on interactive cards across all pages */
-.fr-card:hover, .mb-card:hover, .mb-stat:hover, .mr-card:hover,
+/* Tactile elevation + specular top highlight on interactive cards */
+.fr-card:hover, .mb-card:hover, .mb-stat:hover, .mr-card:hover, .mr-stat:hover,
 .rh-card:hover, .rh-stat:hover,
-.payh-stat:hover, .payh-feature:hover, .payh-help:hover,
-.pf-stat:hover, .vm-card:hover, .vf-benefit:hover,
-.sf-feature:hover, .sf-ov-stat:hover, .su-card:hover {
-  border-color: rgba(255, 255, 255, 0.2) !important;
-  transform: perspective(900px) translateY(-3px) rotateX(1.5deg) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09) inset,
-              0 18px 36px -16px rgba(0, 0, 0, 0.85),
-              0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+.payh-stat:hover, .pf-stat:hover, .dv-card:hover, .dv-stat:hover,
+.sf-feature:hover, .sf-ov-stat:hover, .su-card:hover, .adm-stat:hover {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset,
+              0 16px 32px -16px rgba(0, 0, 0, 0.85) !important;
 }
 
-/* Replace EVERY neon gradient icon square across ALL pages with sleek obsidian
-   glass icon wells + refined subtle semantic icon tinting (never garish neon) */
+/* Standardized obsidian glass icon wells across ALL User & Admin pages */
 .pay-stat-icon, .payh-title-icon, .payh-stat-icon, .payh-help-icon, .payh-feature-icon,
 .payh-stat.accent-violet .payh-stat-icon,
 .payh-stat.accent-green .payh-stat-icon,
 .payh-stat.accent-amber .payh-stat-icon,
 .payh-stat.accent-blue .payh-stat-icon,
-.payh-feature-icon.green, .payh-feature-icon.blue, .payh-feature-icon.amber,
 .rh-title-icon, .rh-stat-icon,
 .rh-stat.accent-violet .rh-stat-icon,
 .rh-stat.accent-blue .rh-stat-icon,
 .rh-stat.accent-green .rh-stat-icon,
 .rh-stat.accent-amber .rh-stat-icon,
-.mb-stat-icon, .mb-stat-icon.accent-violet, .mb-stat-icon.accent-green, .mb-stat-icon.accent-red, .mb-stat-icon.accent-blue,
-.mr-stat-icon,
-.pf-stat-icon, .accent-blue .pf-stat-icon, .accent-violet .pf-stat-icon, .accent-green .pf-stat-icon, .accent-amber .pf-stat-icon,
+.mb-title-icon, .mb-stat-icon, .mb-stat-icon.accent-violet, .mb-stat-icon.accent-green, .mb-stat-icon.accent-red, .mb-stat-icon.accent-blue,
+.mr-title-icon, .mr-stat-icon, .fr-title-icon, .cr-title-icon,
+.pf-title-icon, .pf-stat-icon, .accent-blue .pf-stat-icon, .accent-violet .pf-stat-icon, .accent-green .pf-stat-icon, .accent-amber .pf-stat-icon,
 .pf-impact-icon, .pf-impact-icon.green, .pf-impact-icon.blue, .pf-impact-icon.violet,
-.vf-benefit-icon, .vf-benefit-icon.green, .vf-benefit-icon.blue, .vf-benefit-icon.violet, .vf-benefit-icon.amber,
-.sf-icon, .sf-feature-icon, .sf-feature-icon.pink, .sf-feature-icon.green,
-.su-card-icon, .su-title-icon, .sup-icon, .vm-icon, .dv-icon,
+.dv-title-icon, .dv-stat-icon,
+.vf-title-icon, .vf-banner-icon, .vf-dl-icon, .vf-notice-icon,
+.sf-title-icon, .sf-icon, .sf-ov-icon, .sf-ov-icon.pink, .sf-callout-icon, .sf-feature-icon, .sf-feature-icon.pink, .sf-feature-icon.red, .sf-feature-icon.green,
+.su-card-icon, .su-title-icon, .su-hero-badge,
+.sup-title-icon, .sup-icon, .fbp-title-icon,
+.rrq-head-icon, .rrq-stat-ic,
+.adm-stat-icon, .adm-activity-icon, .adm-type-icon,
 .rs-stat-icon, .pub-card-icon {
-  background: linear-gradient(145deg, #1d1d22 0%, #141418 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: linear-gradient(145deg, #1b1b20 0%, #131317 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #e4e4e7 !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px rgba(0, 0, 0, 0.35) !important;
-  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+  border-radius: 0.65rem !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
 }
 
-/* Subtle, tasteful semantic icon stroke tints (no neon boxes) */
-.payh-stat.accent-green .payh-stat-icon, .payh-feature-icon.green,
+/* Restrained semantic stroke tints (no neon background blocks) */
+.payh-stat.accent-green .payh-stat-icon,
 .mb-stat-icon.accent-green, .rh-stat.accent-green .rh-stat-icon,
-.vf-benefit-icon.green, .sf-feature-icon.green, .pf-impact-icon.green, .su-title-icon {
+.sf-feature-icon.green, .pf-impact-icon.green, .su-title-icon, .su-hero-badge,
+.su-card-icon.accent-green {
   color: #34d399 !important;
-  border-color: rgba(52, 211, 153, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.2) !important;
 }
-.payh-stat.accent-amber .payh-stat-icon, .payh-feature-icon.amber,
-.rh-stat.accent-amber .rh-stat-icon, .vf-benefit-icon.amber {
+.payh-stat.accent-amber .payh-stat-icon,
+.rh-stat.accent-amber .rh-stat-icon, .sf-callout-icon, .su-card-icon.accent-amber {
   color: #fbbf24 !important;
-  border-color: rgba(251, 191, 36, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.2) !important;
 }
-.payh-stat.accent-blue .payh-stat-icon, .payh-feature-icon.blue,
+.payh-stat.accent-blue .payh-stat-icon,
 .mb-stat-icon.accent-blue, .rh-stat.accent-blue .rh-stat-icon,
-.vf-benefit-icon.blue, .pf-impact-icon.blue {
+.pf-impact-icon.blue, .vf-notice-icon, .su-card-icon.accent-blue {
   color: #60a5fa !important;
-  border-color: rgba(96, 165, 250, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.2) !important;
 }
-.payh-title-icon, .rh-title-icon, .payh-help-icon,
 .payh-stat.accent-violet .payh-stat-icon, .mb-stat-icon.accent-violet,
-.rh-stat.accent-violet .rh-stat-icon, .vf-benefit-icon.violet, .pf-impact-icon.violet {
+.rh-stat.accent-violet .rh-stat-icon, .pf-impact-icon.violet {
   color: #a5b4fc !important;
-  border-color: rgba(165, 180, 252, 0.22) !important;
+  border-color: rgba(165, 180, 252, 0.2) !important;
 }
-.sf-feature-icon.red, .sf-feature-icon.pink, .mb-stat-icon.accent-red {
-  background: rgba(239, 68, 68, 0.12) !important;
-  border-color: rgba(239, 68, 68, 0.28) !important;
+.sf-feature-icon.red, .sf-feature-icon.pink, .sf-ov-icon.pink, .mb-stat-icon.accent-red,
+.su-card-icon.accent-red {
   color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.22) !important;
 }
 
-/* Subtle hover icon scale across stat & feature cards */
-.payh-stat:hover .payh-stat-icon, .payh-feature:hover .payh-feature-icon,
-.rh-stat:hover .rh-stat-icon, .mb-stat:hover .mb-stat-icon,
-.sf-feature:hover .sf-feature-icon, .vf-benefit:hover .vf-benefit-icon {
-  transform: scale(1.06);
-}
-
-/* Tone down the colored stat labels so numbers lead the visual hierarchy */
-.payh-stat-label, .rh-stat-label {
+/* Tone down colored stat labels so numbers lead the visual hierarchy */
+.payh-stat-label, .rh-stat-label, .pf-stat-label {
   color: var(--rs-text-2) !important;
 }
 
-/* Remove fake static zigzag sparklines on KPI cards */
-.payh-stat-spark, .rh-stat-spark {
+/* Remove fake static zigzag sparklines everywhere (User + Admin) */
+.payh-stat-spark, .rh-stat-spark, .pf-stat-spark, .adm-spark {
   display: none !important;
 }
 
-/* Remove filler marketing blocks & let primary content breathe full-width */
-.payh-layout {
+/* Clean full-width layouts & zero filler marketing/tip blocks across User + Admin */
+.payh-layout, .mb-layout, .rh-layout {
   grid-template-columns: 1fr !important;
 }
-.vf-benefits, .su-impact-strip, .sf-help {
+.vf-benefits, .su-impact-strip, .su-watermark, .sf-help,
+.fr-features, .dv-info, .dv-tip, .cr-tip, .adm-tips {
   display: none !important;
 }
 
@@ -520,20 +515,35 @@ html, body {
 
 /* ---------------- Unified Page Topbar & Spacing Consistency ---------------- */
 .fr-topbar, .cr-topbar, .mb-topbar, .mr-topbar, .rh-topbar,
-.pay-topbar, .pf-topbar, .vm-topbar, .dv-topbar, .sf-topbar,
-.sup-topbar, .su-topbar, .rrp-head {
-  border-bottom: 1px solid var(--rs-border);
-  padding-bottom: 0.9rem;
+.pay-topbar, .pf-topbar, .dv-topbar, .vf-topbar, .sf-topbar,
+.sup-topbar, .su-topbar, .fbp-topbar, .rrq-head, .rrp-head, .adm-topbar {
+  border-bottom: 1px solid var(--rs-border) !important;
+  padding-bottom: 0.95rem;
+}
+
+/* Standardized page title sizing across all inner pages */
+.fr-page-title, .cr-page-title, .rrq-head-text h1,
+.mb-page-title, .mr-page-title, .rh-page-title,
+.pay-page-title, .pf-topbar-title, .dv-page-title,
+.vf-title, .sf-title, .sup-title, .su-title, .fbp-title {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: var(--rs-text) !important;
 }
 
 /* Consistent crisp inputs across all pages */
-.fr-input, .cr-input, .rrp-input, .pay-input, .pf-input, .vm-input {
+.fr-input, .cr-input, .rrp-input, .pr-notes-input, .dr-otp-input,
+.pay-input, .pf-input, .dv-input, .sf-input, .sup-input, .fbp-input,
+.adm-input, .adm-select, .adm-textarea {
   background: #131316 !important;
   border: 1px solid var(--rs-border) !important;
   color: var(--rs-text) !important;
   transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
 }
-.fr-input:focus, .cr-input:focus, .rrp-input:focus, .pay-input:focus, .pf-input:focus, .vm-input:focus {
+.fr-input:focus, .cr-input:focus, .rrp-input:focus, .pr-notes-input:focus, .dr-otp-input:focus,
+.pay-input:focus, .pf-input:focus, .dv-input:focus, .sf-input:focus, .sup-input:focus, .fbp-input:focus,
+.adm-input:focus, .adm-select:focus, .adm-textarea:focus {
   border-color: rgba(255, 255, 255, 0.32) !important;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06) !important;
 }

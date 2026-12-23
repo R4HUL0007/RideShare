@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import { LuMapPin, LuClock, LuCar, LuFileText } from "react-icons/lu";
 import MapsProvider from "./maps/MapsProvider";
 import LiveRideMap from "./maps/LiveRideMap";
 import {
@@ -142,9 +143,9 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
                                     <div className="rrq-route-line"><span className="rrq-dot drop" /><div><label>Drop</label><strong>{active.destination?.address || "—"}</strong></div></div>
                                 </div>
                                 <div className="rrq-summary-meta">
-                                    <span>📍 {active.distanceKm} km</span>
-                                    {active.durationMin ? <span>🕒 {active.durationMin} mins</span> : null}
-                                    <span>🚗 {active.vehicleType}</span>
+                                    <span><LuMapPin size={13} /> {active.distanceKm} km</span>
+                                    {active.durationMin ? <span><LuClock size={13} /> {active.durationMin} mins</span> : null}
+                                    <span><LuCar size={13} /> {active.vehicleType}</span>
                                 </div>
                             </div>
                         </div>
@@ -166,7 +167,7 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
                             </div>
                             <div className="pr-driver-fare">{inr(fareInfo?.earnings)}<span className="pr-fare-cap">you earn</span></div>
                         </div>
-                        {active.notes && <p className="rrq-note">📝 {active.notes}</p>}
+                        {active.notes && <p className="rrq-note"><LuFileText size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{active.notes}</p>}
 
                         {/* Trip & fare summary — one clear, labeled breakdown so the
                             rider-pays vs you-earn split is never a mystery. */}
@@ -203,7 +204,7 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
                             <button className="rrq-broadcast" onClick={complete} disabled={busy}><span className="rrq-broadcast-main">Complete Ride</span><span className="rrq-broadcast-sub">Sharing your live location with the rider</span></button>
                         )}
                         {status === "RIDE_COMPLETED" && (
-                            <p className="rrq-note">⏳ Waiting for {passenger.name || "the passenger"} to pay via UPI. Your earnings land in your ledger the moment they pay.</p>
+                            <p className="rrq-note">Waiting for {passenger.name || "the passenger"} to settle payment. Earnings post to your ledger immediately.</p>
                         )}
                         {status === "PAYMENT_RECEIVED" && (
                             <div className="rrq-assigned"><div className="rrq-assigned-badge">✓</div><h3>Earnings added</h3><p className="rrq-muted" style={{ textAlign: "center" }}>{inr(active.driverEarnings)} added to your ledger. Settled weekly.</p></div>
@@ -244,7 +245,7 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
                                         <div><span className="rrq-dot pickup" /> {r.pickup?.address || "Pickup"}</div>
                                         <div><span className="rrq-dot drop" /> {r.destination?.address}</div>
                                     </div>
-                                    {r.notes && <p className="rrq-note" style={{ textAlign: "left" }}>📝 {r.notes}</p>}
+                                    {r.notes && <p className="rrq-note" style={{ textAlign: "left" }}><LuFileText size={13} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{r.notes}</p>}
                                     <div className="dr-req-actions">
                                         <button className="pr-action danger" onClick={() => decline(r._id)} disabled={busy}>Decline</button>
                                         <button className="rrq-broadcast" style={{ flex: 2 }} onClick={() => accept(r._id)} disabled={busy}><span className="rrq-broadcast-main">Accept</span></button>

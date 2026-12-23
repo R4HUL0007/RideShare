@@ -508,8 +508,8 @@ const MyRidesInner = ({ onOpenSidebar, onNavigate, onTrack }) => {
                     </button>
                 )}
                 <div className="mr-heading">
-                    <h1 className="mr-page-title">My Rides 🚗</h1>
-                    <p className="mr-subtitle">Manage the rides you've created and track your journey with fellow members.</p>
+                    <h1 className="mr-page-title">My Rides</h1>
+                    <p className="mr-subtitle">Manage your published routes and passenger bookings.</p>
                 </div>
                 <button className="mr-btn mr-create" onClick={() => onNavigate?.("createRide")}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
@@ -525,39 +525,22 @@ const MyRidesInner = ({ onOpenSidebar, onNavigate, onTrack }) => {
                 <StatCard label="Passengers Served" sub="Total passengers" value={loading ? "—" : stats.passengers} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /></svg>} />
             </div>
 
-            {/* Upcoming ride banner */}
-            <section className="mr-upcoming">
-                <div className="mr-upcoming-main">
-                    <span className="mr-upcoming-tag">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-                        Upcoming Ride
-                    </span>
-                    {nextUpcoming ? (
-                        <>
-                            <h2 className="mr-upcoming-title" title={`${nextUpcoming.source} → ${nextUpcoming.destination}`}>{nextUpcoming.source} → {nextUpcoming.destination}</h2>
-                            <p className="mr-upcoming-sub">Departing {fmtDate(nextUpcoming.timing)} · {fmtTime(nextUpcoming.timing)}</p>
-                        </>
-                    ) : (
-                        <>
-                            <h2 className="mr-upcoming-title">No upcoming rides</h2>
-                            <p className="mr-upcoming-sub">You don't have any upcoming rides scheduled.</p>
-                        </>
-                    )}
-                </div>
-                <div className="mr-upcoming-side">
-                    <svg className="mr-upcoming-car" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
-                    </svg>
-                    {nextUpcoming ? (
+            {/* Upcoming ride banner — only rendered when an upcoming ride exists */}
+            {nextUpcoming && (
+                <section className="mr-upcoming">
+                    <div className="mr-upcoming-main">
+                        <span className="mr-upcoming-tag">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+                            Next Departure
+                        </span>
+                        <h2 className="mr-upcoming-title" title={`${nextUpcoming.source} → ${nextUpcoming.destination}`}>{nextUpcoming.source} → {nextUpcoming.destination}</h2>
+                        <p className="mr-upcoming-sub">Departing {fmtDate(nextUpcoming.timing)} · {fmtTime(nextUpcoming.timing)}</p>
+                    </div>
+                    <div className="mr-upcoming-side">
                         <button className="mr-btn" onClick={() => setDetailsRide(nextUpcoming)}>View details</button>
-                    ) : (
-                        <button className="mr-btn" onClick={() => onNavigate?.("createRide")}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-                            Create a Ride
-                        </button>
-                    )}
-                </div>
-            </section>
+                    </div>
+                </section>
+            )}
 
             {/* Filter bar */}
             <div className="mr-filterbar">
@@ -598,7 +581,7 @@ const MyRidesInner = ({ onOpenSidebar, onNavigate, onTrack }) => {
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>
                     <p className="mr-empty-title">You haven't created any rides yet</p>
                     <p className="mr-empty-sub">Offer a ride and start sharing your journey with fellow members.</p>
-                    <button className="mr-btn" onClick={() => onNavigate?.("createRide")}>🚗 Create Your First Ride</button>
+                    <button className="mr-btn" onClick={() => onNavigate?.("createRide")}>+ Offer a Ride</button>
                 </div>
             ) : filtered.length === 0 ? (
                 <div className="mr-empty">

@@ -58,7 +58,9 @@ const FeedbackPanel = ({ user, onOpenSidebar }) => {
             <div className="fbp-body">
                 {sent ? (
                     <div className="fbp-card fbp-success">
-                        <span className="fbp-success-icon" aria-hidden="true">✅</span>
+                        <span className="fbp-success-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11.5 14.5 16 9.5" /></svg>
+                        </span>
                         <div>
                             <h3>Feedback sent</h3>
                             <p>Thanks for helping make RidexShare better. We read every message.</p>

@@ -1012,7 +1012,7 @@ const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
     });
 
     const sortOptions = [
-        { value: "match", label: "🎯 Best match" },
+        { value: "match", label: "Best match" },
         { value: "earliest", label: "Earliest departure" },
         { value: "nearest", label: "Nearest first" },
         { value: "seats", label: "Most seats" },
@@ -1239,38 +1239,6 @@ const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
             <div className={`fr-body view-${viewMode}`}>
                 {viewMode !== "list" && mapPanel}
                 {viewMode !== "map" && resultsPanel}
-            </div>
-
-            {/* Feature strip */}
-            <div className="fr-features">
-                <div className="fr-feature">
-                    <span className="fr-feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg></span>
-                    <div className="fr-feature-text">
-                        <span className="fr-feature-title">Verified Members</span>
-                        <span className="fr-feature-sub">All members are verified for your safety</span>
-                    </div>
-                </div>
-                <div className="fr-feature">
-                    <span className="fr-feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span>
-                    <div className="fr-feature-text">
-                        <span className="fr-feature-title">Secure Payments</span>
-                        <span className="fr-feature-sub">Safe and secure payment system</span>
-                    </div>
-                </div>
-                <div className="fr-feature">
-                    <span className="fr-feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6" /></svg></span>
-                    <div className="fr-feature-text">
-                        <span className="fr-feature-title">Eco Friendly</span>
-                        <span className="fr-feature-sub">Share rides and reduce carbon footprint</span>
-                    </div>
-                </div>
-                <div className="fr-feature">
-                    <span className="fr-feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /><circle cx="17" cy="14" r="1.5" /></svg></span>
-                    <div className="fr-feature-text">
-                        <span className="fr-feature-title">Save Money</span>
-                        <span className="fr-feature-sub">Affordable rides at student prices</span>
-                    </div>
-                </div>
             </div>
 
             {success && (

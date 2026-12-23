@@ -1,6 +1,16 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import {
+    LuIndianRupee,
+    LuWallet,
+    LuClock,
+    LuCircleCheck,
+    LuTrendingUp,
+    LuTriangleAlert,
+    LuMenu,
+    LuPlus,
+} from "react-icons/lu";
+import {
     getEarnings,
     updatePayoutDetails,
     requestWithdrawal,
@@ -137,31 +147,31 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
             <div className="pay-topbar">
                 {onOpenSidebar && (
                     <button className="pay-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                        <LuMenu size={20} />
                     </button>
                 )}
                 <span className="payh-title-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /><circle cx="17" cy="14" r="1.4" /></svg>
+                    <LuIndianRupee size={20} />
                 </span>
                 <div className="pay-heading">
                     <h1 className="pay-page-title">Earnings</h1>
-                    <p className="pay-subtitle">Escrow-protected earnings from your rides</p>
+                    <p className="pay-subtitle">Escrow balances &amp; UPI payouts</p>
                 </div>
             </div>
 
             {/* Balance buckets */}
             <div className="payh-stats">
-                <StatCard accent="violet" label="Available Balance" sub="Ready to withdraw" value={loading ? "—" : `₹${s.available ?? 0}`}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M16 12h.01M2 10h20" /></svg>} />
-                <StatCard accent="amber" label="Escrow Pending" sub="Held in secure escrow" value={loading ? "—" : `₹${s.escrowPending ?? 0}`}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>} />
-                <StatCard accent="green" label="Released Earnings" sub="Successfully released" value={loading ? "—" : `₹${s.released ?? 0}`}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11.5 14.5 16 9.5" /></svg>} />
-                <StatCard accent="blue" label="Total Earnings" sub="All time earnings" value={loading ? "—" : `₹${s.total ?? 0}`}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>} />
+                <StatCard accent="violet" label="Available" value={loading ? "—" : `₹${s.available ?? 0}`}
+                    icon={<LuWallet size={18} />} />
+                <StatCard accent="amber" label="Escrow Pending" value={loading ? "—" : `₹${s.escrowPending ?? 0}`}
+                    icon={<LuClock size={18} />} />
+                <StatCard accent="green" label="Released" value={loading ? "—" : `₹${s.released ?? 0}`}
+                    icon={<LuCircleCheck size={18} />} />
+                <StatCard accent="blue" label="Total Earned" value={loading ? "—" : `₹${s.total ?? 0}`}
+                    icon={<LuTrendingUp size={18} />} />
                 {(s.disputed || 0) > 0 && (
-                    <StatCard accent="amber" label="In Dispute" sub="Frozen pending review" value={`₹${s.disputed}`}
-                        icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>} />
+                    <StatCard accent="amber" label="In Dispute" value={`₹${s.disputed}`}
+                        icon={<LuTriangleAlert size={18} />} />
                 )}
             </div>
 
@@ -217,12 +227,11 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
                         <div><div className="pay-skeleton" /><div className="pay-skeleton" /><div className="pay-skeleton" /></div>
                     ) : sorted.length === 0 ? (
                         <div className="payh-empty-card">
-                            <span className="payh-empty-art" aria-hidden="true">💰</span>
+                            <span className="payh-empty-art" aria-hidden="true"><LuIndianRupee size={26} /></span>
                             <span className="pay-empty-title">No earnings yet</span>
-                            <span className="pay-empty-sub">When passengers pay for your rides, your escrow-held earnings will show up here.</span>
+                            <span className="pay-empty-sub">Completed passenger payments appear here.</span>
                             <button className="pay-btn payh-book" onClick={() => onNavigate?.("createRide")}>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>
-                                Offer a Ride
+                                <LuPlus size={15} /> Offer a Ride
                             </button>
                         </div>
                     ) : (
@@ -274,80 +283,6 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
                         </>
                     )}
                 </div>
-
-                {/* Right rail */}
-                <aside className="payh-rail">
-                    {/* Earnings Overview */}
-                    <section className="payh-rail-card">
-                        <div className="payh-rail-head">
-                            <h2 className="payh-rail-title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>
-                                Earnings Overview
-                            </h2>
-                            <div className="payh-rail-scope">
-                                <ThemedSelect id="earn-scope" theme="dark" value={overviewScope} onChange={setOverviewScope} options={SCOPE_OPTIONS} ariaLabel="Overview period" />
-                            </div>
-                        </div>
-                        <ul className="payh-summary">
-                            <li className="payh-sum-row"><span>Available Balance</span><span className="payh-sum-v money">{loading ? "—" : `₹${overview.available}`}</span></li>
-                            <li className="payh-sum-row"><span>Escrow Pending</span><span className="payh-sum-v money">{loading ? "—" : `₹${overview.escrowPending}`}</span></li>
-                            <li className="payh-sum-row"><span>Released Earnings</span><span className="payh-sum-v money">{loading ? "—" : `₹${overview.released}`}</span></li>
-                            <li className="payh-sum-row"><span>Total Earnings</span><span className="payh-sum-v money">{loading ? "—" : `₹${overview.total}`}</span></li>
-                        </ul>
-                    </section>
-
-                    {/* Recent Earnings */}
-                    <section className="payh-rail-card">
-                        <div className="payh-rail-head">
-                            <h2 className="payh-rail-title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
-                                Recent Earnings
-                            </h2>
-                            {recent.length > 0 ? <button className="payh-link" onClick={() => setSortBy("latest")}>View all</button> : null}
-                        </div>
-                        {recent.length === 0 ? (
-                            <div className="payh-activity-empty">
-                                <span className="payh-activity-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg></span>
-                                <div><p className="payh-activity-title">No recent earnings</p><p className="payh-activity-sub">Your recent earnings from rides will appear here.</p></div>
-                            </div>
-                        ) : (
-                            <ul className="payh-activity">
-                                {recent.map((p) => (
-                                    <li key={p._id} className="payh-activity-row">
-                                        <span className="payh-activity-route" title={route(p)}>{route(p)}</span>
-                                        <span className="payh-activity-meta">
-                                            <span className="payh-activity-amt">₹{p.driverEarnings ?? 0}</span>
-                                            <EscrowBadge status={p.escrowStatus} />
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-
-                    {/* Earnings Tips */}
-                    <section className="payh-rail-card">
-                        <h2 className="payh-rail-title" style={{ marginBottom: "0.8rem" }}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-0.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" /></svg>
-                            Earnings Tips
-                        </h2>
-                        <ul className="earn-tips">
-                            {[
-                                ["#6ee7b7", "Your earnings are 100% secure with escrow", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"],
-                                ["#93c5fd", "Earnings are released after a successful ride", "M12 7v5l3 3 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"],
-                                ["#fcd34d", "Withdraw anytime to your UPI account", "M2 5h20v14H2zM2 10h20"],
-                            ].map(([color, text, path], i) => (
-                                <li key={i} className="earn-tip">
-                                    <span className="earn-tip-icon" style={{ color }}>
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
-                                    </span>
-                                    <span className="earn-tip-text">{text}</span>
-                                    <svg className="earn-tip-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="9 18 15 12 9 6" /></svg>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                </aside>
             </div>
 
             {receiptId && (

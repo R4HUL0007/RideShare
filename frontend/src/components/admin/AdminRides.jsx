@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { LuCar, LuCircleCheck, LuClock, LuX, LuStar } from "react-icons/lu";
 import { adminRides, adminCancelRide } from "../../services/adminService";
 import { Badge, Modal, StatCard, useAdminList, fmtDateTime } from "./AdminUI";
 import { toast } from "react-toastify";
@@ -63,11 +64,11 @@ const AdminRides = () => {
         <div>
             {/* Stat cards */}
             <div className="adm-stats">
-                <StatCard icon="🚗" value={loading ? "—" : (st.total ?? 0)} label="Total Rides" sub="vs last 30 days" />
-                <StatCard icon="✅" value={loading ? "—" : (st.completed ?? 0)} label="Completed Rides" sub="vs last 30 days" />
-                <StatCard icon="🕒" value={loading ? "—" : (st.ongoing ?? 0)} label="Ongoing Rides" sub="vs last 30 days" />
-                <StatCard icon="✖" value={loading ? "—" : (st.cancelled ?? 0)} label="Cancelled Rides" sub="vs last 30 days" />
-                <StatCard icon="⭐" value={loading ? "—" : (st.avgRating ?? 0).toFixed(1)} label="Avg. Rating" sub="vs last 30 days" />
+                <StatCard icon={<LuCar size={18} />} value={loading ? "—" : (st.total ?? 0)} label="Total Rides" />
+                <StatCard icon={<LuCircleCheck size={18} />} value={loading ? "—" : (st.completed ?? 0)} label="Completed" />
+                <StatCard icon={<LuClock size={18} />} value={loading ? "—" : (st.ongoing ?? 0)} label="Ongoing" />
+                <StatCard icon={<LuX size={18} />} value={loading ? "—" : (st.cancelled ?? 0)} label="Cancelled" />
+                <StatCard icon={<LuStar size={18} />} value={loading ? "—" : (st.avgRating ?? 0).toFixed(1)} label="Avg. Rating" />
             </div>
 
             {/* Toolbar */}

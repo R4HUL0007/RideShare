@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LuCar, LuClock, LuShieldAlert } from "react-icons/lu";
 import axiosInstance from "../utils/axiosConfig";
 import { toast } from "react-toastify";
 import { getUserVehicles } from "../services/vehicleService";
@@ -431,7 +432,7 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
                     />
                     {selectedVehicle && (
                         <div className="cr-vehicle-pill">
-                            <span aria-hidden="true">🚗</span>
+                            <span aria-hidden="true"><LuCar size={16} /></span>
                             <div>
                                 <div className="cr-vp-name">
                                     {selectedVehicle.make} {selectedVehicle.model} {selectedVehicle.year ? `(${selectedVehicle.year})` : ''}
@@ -562,7 +563,7 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
                     </div>
 
                     {departureSummary && (
-                        <div className="cr-when-summary">🕒 Leaving {departureSummary}</div>
+                        <div className="cr-when-summary"><LuClock size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} /> Leaving {departureSummary}</div>
                     )}
                 </div>
 
@@ -694,11 +695,6 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
                     </div>
                 </div>
             )}
-
-            <div className="cr-tip">
-                <span className="cr-tip-icon" aria-hidden="true">💡</span>
-                <span>Add accurate details to get more ride requests and ensure a smooth experience.</span>
-            </div>
         </div>
     );
 
@@ -722,7 +718,7 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
                 {!isVerified && (
                     <div className="cr-verify-banner cr-span-2">
                         <div className="cr-verify-banner-main">
-                            <span className="cr-verify-icon" aria-hidden="true">🛡️</span>
+                            <span className="cr-verify-icon" aria-hidden="true"><LuShieldAlert size={20} /></span>
                             <div>
                                 <h3 className="cr-verify-title">Driver verification required</h3>
                                 <p className="cr-verify-text">

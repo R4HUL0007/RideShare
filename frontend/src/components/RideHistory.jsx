@@ -409,10 +409,10 @@ const RideHistoryInner = ({ user, onOpenSidebar, onNavigate }) => {
 
             {/* Stats */}
             <div className="rh-stats">
-                <StatCard accent="violet" label="Total Trips" sub="View all your completed trips" value={loading ? "—" : stats.total} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>} />
-                <StatCard accent="blue" label="As Driver" sub="Trips completed as driver" value={loading ? "—" : stats.asDriver} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>} />
-                <StatCard accent="green" label="As Passenger" sub="Trips completed as passenger" value={loading ? "—" : stats.asPassenger} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" /><path d="M12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" /></svg>} />
-                <StatCard accent="amber" label="Earned / Paid" sub="Total earnings and payments" value={loading ? "—" : `₹${stats.earned} / ₹${stats.spent}`} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>} />
+                <StatCard accent="violet" label="Total Trips" value={loading ? "—" : stats.total} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>} />
+                <StatCard accent="blue" label="As Driver" value={loading ? "—" : stats.asDriver} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>} />
+                <StatCard accent="green" label="As Passenger" value={loading ? "—" : stats.asPassenger} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" /><path d="M12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" /></svg>} />
+                <StatCard accent="amber" label="Earned / Paid" value={loading ? "—" : `₹${stats.earned} / ₹${stats.spent}`} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>} />
             </div>
 
             {/* Filters */}
@@ -481,73 +481,6 @@ const RideHistoryInner = ({ user, onOpenSidebar, onNavigate }) => {
                         </>
                     )}
                 </div>
-
-                {/* Right rail */}
-                <aside className="rh-rail">
-                    {/* Trip Summary */}
-                    <section className="rh-rail-card">
-                        <div className="rh-rail-head">
-                            <h2 className="rh-rail-title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg>
-                                Trip Summary
-                            </h2>
-                            <div className="rh-rail-scope">
-                                <ThemedSelect id="rh-scope" theme="dark" value={summaryScope} onChange={setSummaryScope} options={summaryScopeOptions} ariaLabel="Summary period" />
-                            </div>
-                        </div>
-                        <ul className="rh-summary">
-                            <li className="rh-summary-row"><span>Trips Completed</span><span className="rh-summary-v">{loading ? "—" : summary.trips}</span></li>
-                            <li className="rh-summary-row"><span>Distance Travelled</span><span className="rh-summary-v">{loading ? "—" : `${summary.distanceKm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`}</span></li>
-                            <li className="rh-summary-row"><span>Time Spent</span><span className="rh-summary-v">{loading ? "—" : fmtMinutes(summary.minutes)}</span></li>
-                        </ul>
-                    </section>
-
-                    {/* Top Routes */}
-                    <section className="rh-rail-card">
-                        <div className="rh-rail-head">
-                            <h2 className="rh-rail-title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
-                                Top Routes
-                            </h2>
-                            {topRoutes.length > 0 && hasFilters ? <button className="rh-link" onClick={clearFilters}>View all</button> : null}
-                        </div>
-                        {topRoutes.length === 0 ? (
-                            <div className="rh-routes-empty">
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
-                                <p className="rh-routes-empty-title">No routes yet</p>
-                                <p className="rh-routes-empty-sub">Your most frequent routes will appear here.</p>
-                            </div>
-                        ) : (
-                            <ul className="rh-routes">
-                                {topRoutes.map((r, i) => (
-                                    <li key={i} className="rh-route-item">
-                                        <span className="rh-route-rank">{i + 1}</span>
-                                        <span className="rh-route-name" title={r.route}>{r.route}</span>
-                                        <span className="rh-route-count">{r.count}×</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </section>
-
-                    {/* Quick Actions */}
-                    <section className="rh-rail-card">
-                        <h2 className="rh-rail-title">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
-                            Quick Actions
-                        </h2>
-                        <div className="rh-qa-row">
-                            <button className="rh-qa" onClick={() => onNavigate?.("findRides")}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                                Find a Ride
-                            </button>
-                            <button className="rh-qa" onClick={() => onNavigate?.("createRide")}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>
-                                Offer a Ride
-                            </button>
-                        </div>
-                    </section>
-                </aside>
             </div>
 
             {detailsEntry && <DetailsModal entry={detailsEntry} onClose={() => setDetailsEntry(null)} />}

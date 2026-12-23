@@ -1,6 +1,19 @@
 import React, { useEffect, useState, useRef } from "react";
 import { toast } from "react-toastify";
 import {
+    LuShield,
+    LuPhone,
+    LuFlag,
+    LuClock,
+    LuBookOpen,
+    LuShieldAlert,
+    LuHeadphones,
+    LuCreditCard,
+    LuCar,
+    LuShieldCheck,
+    LuUser,
+} from "react-icons/lu";
+import {
     getSafetyOverview, listContacts, addContact, updateContact, deleteContact, setPrimaryContact,
     submitReport, myIncidents,
 } from "../services/safetyService";
@@ -11,10 +24,10 @@ import "../styles/safety.css";
 
 const RELATIONSHIPS = ["Parent", "Guardian", "Spouse", "Sibling", "Friend", "Other"];
 const REPORT_TYPES = [
-    ["driver", "🚩 Driver"], ["passenger", "🚩 Passenger"], ["ride", "🚩 Ride"],
-    ["unsafe_driving", "🚩 Unsafe Driving"], ["harassment", "🚩 Harassment"],
-    ["vehicle_mismatch", "🚩 Vehicle Mismatch"], ["fake_profile", "🚩 Fake Profile"],
-    ["payment_issue", "🚩 Payment Issue"],
+    ["driver", "Driver"], ["passenger", "Passenger"], ["ride", "Ride"],
+    ["unsafe_driving", "Unsafe Driving"], ["harassment", "Harassment"],
+    ["vehicle_mismatch", "Vehicle Mismatch"], ["fake_profile", "Fake Profile"],
+    ["payment_issue", "Payment Issue"],
 ];
 
 const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
@@ -41,8 +54,11 @@ const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
     };
 
     const TABS = [
-        ["overview", "🛡 Overview"], ["contacts", "🚨 Contacts"], ["report", "🚩 Report"],
-        ["incidents", "📜 History"], ["guidelines", "📖 Guidelines"],
+        ["overview", "Overview", <LuShield size={14} key="ov" />],
+        ["contacts", "Contacts", <LuPhone size={14} key="ct" />],
+        ["report", "Report", <LuFlag size={14} key="rp" />],
+        ["incidents", "History", <LuClock size={14} key="hi" />],
+        ["guidelines", "Guidelines", <LuBookOpen size={14} key="gd" />],
     ];
 
     return (
@@ -63,8 +79,10 @@ const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
             </div>
 
             <div className="sf-tabs">
-                {TABS.map(([k, label]) => (
-                    <button key={k} className={`sf-tab${tab === k ? " active" : ""}`} onClick={() => setTab(k)}>{label}</button>
+                {TABS.map(([k, label, ico]) => (
+                    <button key={k} className={`sf-tab${tab === k ? " active" : ""}`} onClick={() => setTab(k)} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        {ico} {label}
+                    </button>
                 ))}
             </div>
 
@@ -230,7 +248,7 @@ const Contacts = ({ contacts, onReload }) => {
             </div>
 
             {contacts.length === 0 ? (
-                <div className="sf-empty"><span>🚨</span><p>No emergency contacts yet. Add people who should be alerted in an emergency.</p></div>
+                <div className="sf-empty"><span><LuPhone size={28} /></span><p>No emergency contacts yet. Add people who should be alerted in an emergency.</p></div>
             ) : (
                 <div className="sf-contacts">
                     {contacts.map((c) => (
@@ -343,10 +361,10 @@ const ReportForm = ({ onSubmitted, onDone }) => {
 
 /* ---------------- Incident History ---------------- */
 const Incidents = ({ incidents, loading }) => {
-    if (loading) return <div className="sf-empty"><span>📜</span><p>Loading…</p></div>;
+    if (loading) return <div className="sf-empty"><span><LuClock size={26} /></span><p>Loading…</p></div>;
     const { reports = [], sosEvents = [] } = incidents;
     if (reports.length === 0 && sosEvents.length === 0) {
-        return <div className="sf-empty"><span>📜</span><p>No safety incidents or reports. Stay safe!</p></div>;
+        return <div className="sf-empty"><span><LuShieldCheck size={28} /></span><p>No safety incidents or reports.</p></div>;
     }
     const fmt = (d) => new Date(d).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const statusCls = (s) => ({ open: "amber", under_review: "amber", active: "red", acknowledged: "amber", resolved: "green", dismissed: "grey", false_alarm: "grey" }[s] || "grey");
@@ -355,7 +373,7 @@ const Incidents = ({ incidents, loading }) => {
         <div className="sf-timeline">
             {sosEvents.map((s) => (
                 <div key={s._id} className="sf-incident">
-                    <div className="sf-incident-icon red">🚨</div>
+                    <div className="sf-incident-icon red"><LuShieldAlert size={18} /></div>
                     <div className="sf-incident-body">
                         <div className="sf-incident-top"><span className="sf-incident-title">SOS Alert</span><span className={`sf-status ${statusCls(s.status)}`}>{s.status.replace(/_/g, " ")}</span></div>
                         <div className="sf-incident-meta">{s.rideSnapshot?.destination ? `Ride to ${s.rideSnapshot.destination} · ` : ""}{fmt(s.createdAt)}</div>
@@ -365,7 +383,7 @@ const Incidents = ({ incidents, loading }) => {
             ))}
             {reports.map((r) => (
                 <div key={r._id} className="sf-incident">
-                    <div className="sf-incident-icon">🚩</div>
+                    <div className="sf-incident-icon"><LuFlag size={18} /></div>
                     <div className="sf-incident-body">
                         <div className="sf-incident-top"><span className="sf-incident-title">{r.reportType.replace(/_/g, " ")}</span><span className={`sf-status ${statusCls(r.status)}`}>{r.status.replace(/_/g, " ")}</span></div>
                         <div className="sf-incident-meta">{r.reason || "No summary"} · {fmt(r.createdAt)}</div>
@@ -400,15 +418,15 @@ const Guidelines = () => (
    live-agent backend yet, so the hand-off shows a connecting state and then an
    honest "we'll reach out" message with email + 112 fallbacks. */
 const SUPPORT_TOPICS = [
-    { id: "payment", icon: "💳", label: "Payment & refunds", answer: "For payment or refund issues, open Payments to see your transactions and raise a dispute from the specific payment.", action: { label: "Open Payments", tab: "payments" } },
-    { id: "safety", icon: "🛡️", label: "Safety concern", answer: "To report a safety concern, use the Report tab — our safety team reviews every report.", action: { label: "Report a concern", report: true } },
-    { id: "ride", icon: "🚗", label: "Ride issue", answer: "For problems with a ride or booking, open My Bookings (as a rider) or My Rides (as a driver) to manage or cancel it.", action: { label: "Open My Bookings", tab: "myBookings" } },
-    { id: "verification", icon: "✅", label: "Verification help", answer: "Upload your licence, vehicle RC and photos on the Verification page. Our team reviews submissions and notifies you once done.", action: { label: "Open Verification", tab: "verification" } },
-    { id: "account", icon: "👤", label: "Account & profile", answer: "Update your name, phone, photo and notification preferences from your Profile page.", action: { label: "Open Profile", tab: "profile" } },
+    { id: "payment", icon: <LuCreditCard size={14} />, label: "Payment & refunds", answer: "For payment or refund issues, open Payments to see your transactions and raise a dispute from the specific payment.", action: { label: "Open Payments", tab: "payments" } },
+    { id: "safety", icon: <LuShield size={14} />, label: "Safety concern", answer: "To report a safety concern, use the Report tab — our safety team reviews every report.", action: { label: "Report a concern", report: true } },
+    { id: "ride", icon: <LuCar size={14} />, label: "Ride issue", answer: "For problems with a ride or booking, open My Bookings (as a rider) or My Rides (as a driver) to manage or cancel it.", action: { label: "Open My Bookings", tab: "myBookings" } },
+    { id: "verification", icon: <LuShieldCheck size={14} />, label: "Verification help", answer: "Upload your licence, vehicle RC and photos on the Verification page. Our team reviews submissions and notifies you once done.", action: { label: "Open Verification", tab: "verification" } },
+    { id: "account", icon: <LuUser size={14} />, label: "Account & profile", answer: "Update your name, phone, photo and notification preferences from your Profile page.", action: { label: "Open Profile", tab: "profile" } },
 ];
 
 function SupportModal({ onClose, onNavigate, onReport }) {
-    const greeting = { role: "bot", text: "Hi 👋 How can we help you today? Pick a topic below, or connect to a support agent.", chips: "menu" };
+    const greeting = { role: "bot", text: "How can we help you today? Pick a topic below, or connect to a support agent.", chips: "menu" };
     const [messages, setMessages] = useState([greeting]);
     const [connecting, setConnecting] = useState(false);
     // Live agent session state.
@@ -491,7 +509,7 @@ function SupportModal({ onClose, onNavigate, onReport }) {
             <div className="sf-support" role="dialog" aria-modal="true" aria-label="Support">
                 <div className="sf-support-head">
                     <div className="sf-support-head-l">
-                        <span className="sf-support-avatar">🛟</span>
+                        <span className="sf-support-avatar"><LuHeadphones size={18} /></span>
                         <div>
                             <div className="sf-support-title">Support</div>
                             <div className="sf-support-status">
@@ -547,19 +565,19 @@ function SupportModal({ onClose, onNavigate, onReport }) {
                                             {SUPPORT_TOPICS.map((t) => (
                                                 <button key={t.id} className="sf-sup-chip" onClick={() => pickTopic(t)}>{t.icon} {t.label}</button>
                                             ))}
-                                            <button className="sf-sup-chip agent" onClick={() => talkToAgent()}>🧑‍💼 Talk to an agent</button>
+                                            <button className="sf-sup-chip agent" onClick={() => talkToAgent()}>Talk to an agent</button>
                                         </div>
                                     )}
                                     {m.chips === "after" && (
                                         <div className="sf-sup-chips">
-                                            <button className="sf-sup-chip agent" onClick={() => talkToAgent()}>🧑‍💼 Talk to an agent</button>
+                                            <button className="sf-sup-chip agent" onClick={() => talkToAgent()}>Talk to an agent</button>
                                             <button className="sf-sup-chip" onClick={backToMenu}>↩ Other topics</button>
                                         </div>
                                     )}
                                     {m.agent && (
                                         <div className="sf-sup-agent-actions">
-                                            <a className="sf-sup-action" href="mailto:support@rideshare.app?subject=RidexShare%20Support%20Request">✉ Email us</a>
-                                            <a className="sf-sup-action danger" href="tel:112">📞 Call 112</a>
+                                            <a className="sf-sup-action" href="mailto:support@rideshare.app?subject=RidexShare%20Support%20Request">Email us</a>
+                                            <a className="sf-sup-action danger" href="tel:112">Call 112</a>
                                         </div>
                                     )}
                                 </div>

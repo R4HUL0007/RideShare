@@ -1,8 +1,33 @@
 import React, { useEffect, useState, Suspense, lazy, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+    LuLayoutDashboard,
+    LuActivity,
+    LuBot,
+    LuUsers,
+    LuCar,
+    LuZap,
+    LuTicket,
+    LuShieldCheck,
+    LuCircleCheck,
+    LuCreditCard,
+    LuWallet,
+    LuIndianRupee,
+    LuFileText,
+    LuTriangleAlert,
+    LuShieldAlert,
+    LuHeadphones,
+    LuMessageSquare,
+    LuStar,
+    LuBell,
+    LuHouse,
+    LuMenu,
+    LuArrowLeft,
+} from "react-icons/lu";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL } from "../utils/constants";
 import { toast } from "react-toastify";
+import PageLoader from "../components/PageLoader";
 import brandLogo from "../assets/images/RidexShare.svg";
 import "../styles/admin.css";
 
@@ -30,87 +55,102 @@ const AdminPersonalRides = lazy(() => import("../components/admin/AdminPersonalR
 const AdminDriverLedger = lazy(() => import("../components/admin/AdminDriverLedger"));
 const AdminSettlements = lazy(() => import("../components/admin/AdminSettlements"));
 
-const SECTIONS = [
-    { key: "dashboard", label: "Dashboard", icon: "📊" },
-    { key: "users", label: "Users", icon: "👥" },
-    { key: "rides", label: "Rides", icon: "🚗" },
-    { key: "unpaid", label: "Unpaid Rides", icon: "💸" },
-    { key: "personalrides", label: "Ride Requests", icon: "🚕" },
-    { key: "bookings", label: "Bookings", icon: "📖" },
-    { key: "payments", label: "Payments", icon: "💰" },
-    { key: "escrow", label: "Escrow", icon: "💳" },
-    { key: "ledger", label: "Driver Ledger", icon: "📒" },
-    { key: "settlements", label: "Settlements", icon: "🧾" },
-    { key: "disputes", label: "Disputes", icon: "⚠️" },
-    { key: "withdrawals", label: "Withdrawals", icon: "🏧" },
-    { key: "reviews", label: "Reviews", icon: "⭐" },
-    { key: "verification", label: "Verification", icon: "🛡️" },
-    { key: "ridecheckin", label: "Ride Check-Ins", icon: "🎫" },
-    { key: "safety", label: "Safety", icon: "🚨" },
-    { key: "support", label: "Live Support", icon: "🛟" },
-    { key: "tickets", label: "Tickets", icon: "🎟️" },
-    { key: "live", label: "Live Monitor", icon: "📍" },
-    { key: "audit", label: "Audit Logs", icon: "📋" },
-    { key: "notifications", label: "Notifications", icon: "🔔" },
-    { key: "ai", label: "AI Insights", icon: "🤖" },
+const SECTION_GROUPS = [
+    {
+        title: "OVERVIEW",
+        items: [
+            { key: "dashboard", label: "Dashboard", icon: <LuLayoutDashboard size={16} /> },
+            { key: "live", label: "Live Monitor", icon: <LuActivity size={16} /> },
+            { key: "ai", label: "AI Insights", icon: <LuBot size={16} /> },
+        ],
+    },
+    {
+        title: "OPERATIONS",
+        items: [
+            { key: "users", label: "Users", icon: <LuUsers size={16} /> },
+            { key: "rides", label: "Rides", icon: <LuCar size={16} /> },
+            { key: "personalrides", label: "Personal Rides", icon: <LuZap size={16} /> },
+            { key: "bookings", label: "Bookings", icon: <LuTicket size={16} /> },
+            { key: "verification", label: "Verification", icon: <LuShieldCheck size={16} /> },
+            { key: "ridecheckin", label: "Check-Ins", icon: <LuCircleCheck size={16} /> },
+        ],
+    },
+    {
+        title: "FINANCE",
+        items: [
+            { key: "payments", label: "Payments", icon: <LuCreditCard size={16} /> },
+            { key: "unpaid", label: "Unpaid Rides", icon: <LuTriangleAlert size={16} /> },
+            { key: "escrow", label: "Escrow", icon: <LuWallet size={16} /> },
+            { key: "ledger", label: "Driver Ledger", icon: <LuFileText size={16} /> },
+            { key: "settlements", label: "Settlements", icon: <LuIndianRupee size={16} /> },
+            { key: "withdrawals", label: "Withdrawals", icon: <LuIndianRupee size={16} /> },
+            { key: "disputes", label: "Disputes", icon: <LuTriangleAlert size={16} /> },
+        ],
+    },
+    {
+        title: "TRUST & SYSTEM",
+        items: [
+            { key: "safety", label: "Safety", icon: <LuShieldAlert size={16} /> },
+            { key: "support", label: "Live Support", icon: <LuHeadphones size={16} /> },
+            { key: "tickets", label: "Tickets", icon: <LuMessageSquare size={16} /> },
+            { key: "reviews", label: "Reviews", icon: <LuStar size={16} /> },
+            { key: "notifications", label: "Notifications", icon: <LuBell size={16} /> },
+            { key: "audit", label: "Audit Logs", icon: <LuFileText size={16} /> },
+        ],
+    },
 ];
 
-// Per-section subtitle shown under the page title in the top bar.
+const SECTIONS = SECTION_GROUPS.flatMap((g) => g.items);
+
 const SUBTITLES = {
-    users: "Manage all users registered on the platform.",
-    rides: "Browse and manage every ride on the platform.",
-    personalrides: "On-demand ride requests (Uber-style) and their lifecycle.",
-    ledger: "Driver earnings ledger from personalized rides.",
-    settlements: "Weekly driver payouts and settlement batches.",
-    bookings: "Track all passenger bookings.",
-    payments: "Review payments and transactions.",
-    escrow: "Monitor funds held in escrow.",
-    disputes: "Resolve open disputes between members.",
-    withdrawals: "Review and process driver withdrawals.",
-    reviews: "Moderate member reviews.",
-    verification: "Review driver verification submissions.",
-    ridecheckin: "Audit ride check-in activity.",
-    safety: "Respond to safety reports and SOS events.",
-    support: "Chat live with members who need help.",
-    tickets: "Support requests submitted via \"Email us\".",
-    live: "Live platform activity at a glance.",
-    audit: "Trace every admin action.",
-    notifications: "Platform alerts that need attention.",
-    ai: "AI-powered platform insights.",
+    users: "Registered student and faculty accounts",
+    rides: "All shared carpool routes",
+    unpaid: "Completed trips awaiting passenger payment",
+    personalrides: "On-demand personal ride requests",
+    ledger: "Driver earnings ledger",
+    settlements: "Weekly payout batches",
+    bookings: "Passenger seat reservations",
+    payments: "Transactions and receipts",
+    escrow: "Escrow holdings and releases",
+    disputes: "Payment disputes requiring review",
+    withdrawals: "Driver UPI payout requests",
+    reviews: "Member ratings and reviews",
+    verification: "Driver license & RC verification queue",
+    ridecheckin: "OTP boarding check-in logs",
+    safety: "Safety reports and SOS alerts",
+    support: "Real-time member support sessions",
+    tickets: "Submitted support tickets",
+    live: "Real-time platform telemetry",
+    audit: "Administrative audit trail",
+    notifications: "Actionable platform alerts",
+    ai: "Route demand & assistant analytics",
 };
 
 const AdminPanel = () => {
     const navigate = useNavigate();
     const { section } = useParams();
-    const activeSection = SECTIONS.find(s => s.key === section)?.key || "dashboard";
+    const activeSection = SECTIONS.find((s) => s.key === section)?.key || "dashboard";
     const [admin, setAdmin] = useState(null);
     const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [notifCount, setNotifCount] = useState(0);
     const [badges, setBadges] = useState({});
 
-    // Auth check — verify the user is logged in AND is admin
     useEffect(() => {
         let active = true;
         const checkAdmin = async () => {
             try {
-                // First try hitting an admin endpoint — this triggers auto-promotion
-                // for emails in ADMIN_EMAILS (the middleware sets isAdmin=true on first hit)
                 const dashRes = await axiosInstance.get(`${API_BASE_URL}/admin/dashboard`).catch(() => null);
-                
                 if (dashRes && dashRes.status === 200) {
-                    // Successfully accessed admin — get user details
                     const { data } = await axiosInstance.get(`${API_BASE_URL}/auth/me`);
                     if (!active) return;
                     setAdmin({ name: data.name, email: data.email, id: data._id, role: data.adminRole });
                     return;
                 }
-
-                // If admin endpoint failed, check if user is even logged in
                 const { data } = await axiosInstance.get(`${API_BASE_URL}/auth/me`);
                 if (!active) return;
                 if (!data.isAdmin) {
-                    toast.error("Admin access required. Your email is not configured as admin.");
+                    toast.error("Admin access required.");
                     navigate("/dashboard");
                     return;
                 }
@@ -127,7 +167,6 @@ const AdminPanel = () => {
         return () => { active = false; };
     }, [navigate]);
 
-    // Fetch admin notification count for badge
     useEffect(() => {
         if (!admin) return;
         const fetchNotifCount = async () => {
@@ -150,27 +189,14 @@ const AdminPanel = () => {
 
     const goTo = useCallback((key) => {
         setSidebarOpen(false);
-        if (key === "dashboard") {
-            navigate("/admin");
-        } else {
-            navigate(`/admin/${key}`);
-        }
+        if (key === "dashboard") navigate("/admin");
+        else navigate(`/admin/${key}`);
     }, [navigate]);
 
-    if (loading) {
-        return (
-            <div className="adm-root">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-                    <div className="adm-spin" />
-                </div>
-            </div>
-        );
-    }
-
+    if (loading) return <PageLoader label="Loading Admin Console…" />;
     if (!admin) return null;
 
-    const pageTitle = SECTIONS.find(s => s.key === activeSection)?.label || "Dashboard";
-
+    const pageTitle = SECTIONS.find((s) => s.key === activeSection)?.label || "Dashboard";
     const adminInitials = (admin.name || "")
         .split(" ")
         .filter(Boolean)
@@ -181,10 +207,8 @@ const AdminPanel = () => {
 
     return (
         <div className="adm-root">
-            {/* Mobile overlay */}
             <div className={`adm-overlay-bg ${sidebarOpen ? "show" : ""}`} onClick={() => setSidebarOpen(false)} />
 
-            {/* Sidebar */}
             <aside className={`adm-sidebar ${sidebarOpen ? "open" : ""}`}>
                 <div className="adm-brand">
                     <span className="adm-brand-tile" aria-hidden="true">
@@ -192,46 +216,52 @@ const AdminPanel = () => {
                     </span>
                     <span className="adm-brand-text">
                         RidexShare
-                        <span>Admin Panel</span>
+                        <span>Admin Console</span>
                     </span>
                 </div>
                 <nav className="adm-nav">
-                    {SECTIONS.map((s) => (
-                        <button
-                            key={s.key}
-                            className={`adm-nav-item ${activeSection === s.key ? "active" : ""}`}
-                            onClick={() => goTo(s.key)}
-                        >
-                            <span>{s.icon}</span>
-                            {s.label}
-                            {s.key === "notifications" && notifCount > 0 && (
-                                <span className="adm-badge-count">{notifCount}</span>
-                            )}
-                            {s.key !== "notifications" && badges[s.key] > 0 && (
-                                <span className="adm-badge-count">{badges[s.key] > 99 ? "99+" : badges[s.key]}</span>
-                            )}
-                        </button>
+                    {SECTION_GROUPS.map((group) => (
+                        <div key={group.title} style={{ marginBottom: "0.65rem" }}>
+                            <div style={{ fontSize: "0.64rem", fontWeight: 700, letterSpacing: "0.08em", color: "#71717a", padding: "0.35rem 0.7rem 0.25rem" }}>
+                                {group.title}
+                            </div>
+                            {group.items.map((s) => (
+                                <button
+                                    key={s.key}
+                                    className={`adm-nav-item ${activeSection === s.key ? "active" : ""}`}
+                                    onClick={() => goTo(s.key)}
+                                >
+                                    <span style={{ display: "inline-flex", opacity: activeSection === s.key ? 1 : 0.75 }}>{s.icon}</span>
+                                    {s.label}
+                                    {s.key === "notifications" && notifCount > 0 && (
+                                        <span className="adm-badge-count">{notifCount}</span>
+                                    )}
+                                    {s.key !== "notifications" && badges[s.key] > 0 && (
+                                        <span className="adm-badge-count">{badges[s.key] > 99 ? "99+" : badges[s.key]}</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
                     ))}
                 </nav>
                 <div className="adm-nav-foot">
                     <button className="adm-nav-item" onClick={() => navigate("/dashboard")}>
-                        <span>🏠</span>
+                        <LuHouse size={16} />
                         Back to App
                     </button>
                 </div>
             </aside>
 
-            {/* Main content */}
             <div className="adm-main">
                 <header className="adm-topbar">
                     <button className="adm-mobile-toggle" onClick={() => setSidebarOpen(true)} aria-label="Toggle sidebar">
-                        ☰
+                        <LuMenu size={18} />
                     </button>
                     <div className="adm-title-block">
                         <div className="adm-page-title">{pageTitle}</div>
                         <div className="adm-title-sub">
                             {activeSection === "dashboard"
-                                ? `Welcome back, ${(admin.name || "Admin").split(" ")[0]}. Here's what's happening today.`
+                                ? `Platform overview · ${(admin.name || "Admin").split(" ")[0]}`
                                 : (SUBTITLES[activeSection] || "")}
                         </div>
                     </div>
@@ -243,8 +273,8 @@ const AdminPanel = () => {
                             <span>{admin.role || "Admin"}</span>
                         </span>
                     </div>
-                    <button className="adm-back-btn" onClick={() => navigate("/dashboard")}>
-                        ← Back to App
+                    <button className="adm-back-btn" onClick={() => navigate("/dashboard")} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <LuArrowLeft size={14} /> App
                     </button>
                 </header>
                 <div className="adm-content">

@@ -162,7 +162,7 @@ const VehicleManager = ({ onOpenSidebar }) => {
                 <span className="dv-title-icon" aria-hidden="true"><Svg size={22}>{I.car}</Svg></span>
                 <div className="dv-heading">
                     <h1 className="dv-page-title">My Vehicles</h1>
-                    <p className="dv-subtitle">Manage your vehicles and start offering rides across the university community.</p>
+                    <p className="dv-subtitle">Register and manage the vehicles you drive.</p>
                 </div>
                 {vehicles.length > 0 && (
                     <button className="dv-btn" onClick={openAddVehicle}>
@@ -174,21 +174,21 @@ const VehicleManager = ({ onOpenSidebar }) => {
             {/* Email verification gate banner */}
             {!emailVerified && (
                 <div className="dv-verify-banner">
-                    <span>✉️</span>
+                    <span><Svg size={18}>{I.shield}</Svg></span>
                     <div>
                         <strong>Verify your email to add a vehicle</strong>
-                        <p>Adding a vehicle (including your driving license details) requires a verified email account.</p>
+                        <p>Adding a vehicle requires a verified email account.</p>
                     </div>
                 </div>
             )}
 
             {/* Stats */}
             <section className="dv-stats dv-rise">
-                <StatCard icon={<Svg>{I.car}</Svg>} label="Total Vehicles" sub="All vehicles added" value={loading ? "—" : vehicles.length} />
-                <StatCard icon={<Svg>{I.check}</Svg>} label="Active Vehicles" sub="Currently active" value={loading ? "—" : vehicles.length} />
-                <StatCard icon={<Svg>{I.star}</Svg>} label="Default Vehicle" sub="Set a default vehicle"
-                    value={loading ? "—" : (defaultVehicle ? `${defaultVehicle.make} ${defaultVehicle.model}` : "Not Set")} />
-                <StatCard icon={<Svg>{I.shield}</Svg>} label="Verification Status" sub={verifSub} value={verifValue} />
+                <StatCard icon={<Svg>{I.car}</Svg>} label="Total Vehicles" value={loading ? "—" : vehicles.length} />
+                <StatCard icon={<Svg>{I.check}</Svg>} label="Active" value={loading ? "—" : vehicles.length} />
+                <StatCard icon={<Svg>{I.star}</Svg>} label="Default"
+                    value={loading ? "—" : (defaultVehicle ? `${defaultVehicle.make} ${defaultVehicle.model}` : "None")} />
+                <StatCard icon={<Svg>{I.shield}</Svg>} label="Status" value={verifValue} />
             </section>
 
             {/* List / onboarding / loading */}
@@ -197,50 +197,20 @@ const VehicleManager = ({ onOpenSidebar }) => {
                     <div className="dv-skeleton" /><div className="dv-skeleton" /><div className="dv-skeleton" />
                 </div>
             ) : vehicles.length === 0 ? (
-                <>
-                    {/* Hero empty banner */}
-                    <section className="dv-hero dv-rise">
-                        <div className="dv-hero-art" aria-hidden="true">
-                            <img src={carImg} alt="" />
-                        </div>
-                        <div className="dv-hero-content">
-                            <h2 className="dv-hero-title">No vehicles yet</h2>
-                            <p className="dv-hero-sub">Add your first vehicle to start offering rides and connect with students traveling your way.</p>
-                            <div className="dv-hero-cta">
-                                <button className="dv-btn light" onClick={openAddVehicle}>
-                                    <Svg size={16}>{I.plus}</Svg> Add Vehicle
-                                </button>
-                                <button className="dv-link" onClick={() => document.getElementById("dv-why")?.scrollIntoView({ behavior: "smooth" })}>
-                                    Learn how it works <Svg size={14}>{I.arrow}</Svg>
-                                </button>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Info sections */}
-                    <div className="dv-info">
-                        <section className="dv-info-card">
-                            <h3 className="dv-info-title">Vehicle Types We Support</h3>
-                            <p className="dv-info-sub">Add any of these vehicle types and start earning.</p>
-                            <div className="dv-types">
-                                <div className="dv-type"><span className="dv-type-icon"><Svg size={30}>{I.car}</Svg></span><span className="dv-type-name">Car</span><span className="dv-type-seats">4 Seats</span></div>
-                                <div className="dv-type"><span className="dv-type-icon"><Svg size={30}>{I.bike}</Svg></span><span className="dv-type-name">Bike</span><span className="dv-type-seats">2 Seats</span></div>
-                                <div className="dv-type"><span className="dv-type-icon"><Svg size={30}>{I.suv}</Svg></span><span className="dv-type-name">SUV</span><span className="dv-type-seats">6+ Seats</span></div>
-                            </div>
-                        </section>
-
-                        <section className="dv-info-card" id="dv-why">
-                            <h3 className="dv-info-title">Why Add Your Vehicle?</h3>
-                            <p className="dv-info-sub">More vehicles, more rides, more impact.</p>
-                            <div className="dv-why">
-                                <div className="dv-why-item"><span className="dv-why-icon"><Svg size={20}>{I.wallet}</Svg></span><span className="dv-why-name">Earn More</span><span className="dv-why-desc">Offer rides and earn on every trip.</span></div>
-                                <div className="dv-why-item"><span className="dv-why-icon"><Svg size={20}>{I.shield}</Svg></span><span className="dv-why-name">Build Trust</span><span className="dv-why-desc">Verified vehicles build rider trust.</span></div>
-                                <div className="dv-why-item"><span className="dv-why-icon"><Svg size={20}>{I.users}</Svg></span><span className="dv-why-name">Help Community</span><span className="dv-why-desc">Help students travel safely and affordably.</span></div>
-                                <div className="dv-why-item"><span className="dv-why-icon"><Svg size={20}>{I.leaf}</Svg></span><span className="dv-why-name">Go Green</span><span className="dv-why-desc">Reduce emissions by sharing more rides.</span></div>
-                            </div>
-                        </section>
+                <section className="dv-hero dv-rise">
+                    <div className="dv-hero-art" aria-hidden="true">
+                        <img src={carImg} alt="" />
                     </div>
-                </>
+                    <div className="dv-hero-content">
+                        <h2 className="dv-hero-title">No vehicles registered</h2>
+                        <p className="dv-hero-sub">Add a car, bike, or scooter to publish rides and share open seats.</p>
+                        <div className="dv-hero-cta">
+                            <button className="dv-btn light" onClick={openAddVehicle}>
+                                <Svg size={16}>{I.plus}</Svg> Add Vehicle
+                            </button>
+                        </div>
+                    </div>
+                </section>
             ) : (
                 <div className="dv-grid">
                     {vehicles.map((v) => (
@@ -254,17 +224,6 @@ const VehicleManager = ({ onOpenSidebar }) => {
                             onSetDefault={() => setDefault(v._id)}
                         />
                     ))}
-                </div>
-            )}
-
-            {/* Tip strip */}
-            {!loading && (
-                <div className="dv-tip">
-                    <span className="dv-tip-icon"><Svg size={18}>{I.bulb}</Svg></span>
-                    <p className="dv-tip-text"><strong>Tip:</strong> Adding more details like vehicle photo and documents helps build trust and gets you more rides.</p>
-                    <button className="dv-btn" onClick={openAddVehicle}>
-                        Add Vehicle Now <Svg size={15}>{I.arrow}</Svg>
-                    </button>
                 </div>
             )}
 

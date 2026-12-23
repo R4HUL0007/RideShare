@@ -1,4 +1,17 @@
 import React, { useState, useMemo } from "react";
+import {
+    LuUsers,
+    LuShieldCheck,
+    LuShieldAlert,
+    LuUserPlus,
+    LuClock,
+    LuCalendar,
+    LuUser,
+    LuMail,
+    LuPhone,
+    LuStar,
+    LuTrash2,
+} from "react-icons/lu";
 import { adminUsers, adminUserDetail, adminSetUserStatus, adminSetUserRole, adminDeleteUser } from "../../services/adminService";
 import { Badge, Modal, StatCard, useAdminList, fmtDate } from "./AdminUI";
 import { toast } from "react-toastify";
@@ -187,11 +200,11 @@ const AdminUsers = () => {
         <div>
             {/* Stat cards */}
             <div className="adm-stats">
-                <StatCard icon="👥" value={loading ? "—" : (st.total ?? 0)} label="Total Users" sub="All registered" />
-                <StatCard icon="🛡️" value={loading ? "—" : (st.active ?? 0)} label="Active Users" sub="Currently active" />
-                <StatCard icon="🚫" value={loading ? "—" : (st.blocked ?? 0)} label="Blocked Users" sub="Suspended accounts" />
-                <StatCard icon="🧑‍🎓" value={loading ? "—" : (st.newThisMonth ?? 0)} label="New This Month" sub="Joined this month" />
-                <StatCard icon="⏳" value={loading ? "—" : (st.pendingVerification ?? 0)} label="Pending Verification" sub="Awaiting review" />
+                <StatCard icon={<LuUsers size={18} />} value={loading ? "—" : (st.total ?? 0)} label="Total Users" />
+                <StatCard icon={<LuShieldCheck size={18} />} value={loading ? "—" : (st.active ?? 0)} label="Active" />
+                <StatCard icon={<LuShieldAlert size={18} />} value={loading ? "—" : (st.blocked ?? 0)} label="Suspended" />
+                <StatCard icon={<LuUserPlus size={18} />} value={loading ? "—" : (st.newThisMonth ?? 0)} label="New This Month" />
+                <StatCard icon={<LuClock size={18} />} value={loading ? "—" : (st.pendingVerification ?? 0)} label="Pending Verification" />
             </div>
 
             {/* Toolbar */}
@@ -258,7 +271,7 @@ const AdminUsers = () => {
                             {loading ? (
                                 <tr><td colSpan={7}><div className="adm-skel" /><div className="adm-skel" /><div className="adm-skel" /></td></tr>
                             ) : sortedRows.length === 0 ? (
-                                <tr><td colSpan={7}><div className="adm-empty"><span style={{ fontSize: "1.8rem" }}>📭</span><span>No users found.</span></div></td></tr>
+                                <tr><td colSpan={7}><div className="adm-empty"><span>No users found.</span></div></td></tr>
                             ) : sortedRows.map((r) => {
                                 const rating = ratingOf(r);
                                 return (
@@ -276,7 +289,7 @@ const AdminUsers = () => {
                                         <td><Badge value={r.role} tone="blue" /></td>
                                         <td>
                                             {rating > 0 ? (
-                                                <span>⭐ {rating.toFixed(1)}</span>
+                                                <span>★ {rating.toFixed(1)}</span>
                                             ) : (
                                                 <span className="adm-cell-stack"><span>—</span><span className="adm-cell-sub">No rides yet</span></span>
                                             )}
@@ -290,7 +303,7 @@ const AdminUsers = () => {
                                         </td>
                                         <td>
                                             <div className="adm-btn-row">
-                                                <button className="adm-btn" onClick={() => openDetail(r._id)}>👁 View</button>
+                                                <button className="adm-btn" onClick={() => openDetail(r._id)}>View</button>
                                                 {statusButtons(r)}
                                                 <button className="adm-icon-btn adm-dots" onClick={(e) => openMenu(e, r)} aria-label="More actions" title="More actions">⋮</button>
                                             </div>
@@ -326,13 +339,13 @@ const AdminUsers = () => {
                 <>
                     <div className="adm-menu-backdrop" onClick={() => setMenu(null)} />
                     <div className="adm-menu" style={{ top: menu.y + 4, left: Math.max(8, menu.x - 180) }}>
-                        <button onClick={() => { openRoleModal(menu.row); setMenu(null); }}>🛡️ Manage Role</button>
+                        <button onClick={() => { openRoleModal(menu.row); setMenu(null); }}><LuShieldCheck size={14} /> Manage Role</button>
                         {menu.row.status !== "frozen" ? (
-                            <button onClick={() => { setActionModal({ id: menu.row._id, status: "frozen", name: menu.row.name }); setMenu(null); }}>❄ Freeze</button>
+                            <button onClick={() => { setActionModal({ id: menu.row._id, status: "frozen", name: menu.row.name }); setMenu(null); }}>Freeze Account</button>
                         ) : (
-                            <button onClick={() => { setActionModal({ id: menu.row._id, status: "active", name: menu.row.name }); setMenu(null); }}>☀ Unfreeze</button>
+                            <button onClick={() => { setActionModal({ id: menu.row._id, status: "active", name: menu.row.name }); setMenu(null); }}>Unfreeze Account</button>
                         )}
-                        <button className="danger" onClick={() => { setDeleteModal({ id: menu.row._id, name: menu.row.name }); setMenu(null); }}>🗑 Delete</button>
+                        <button className="danger" onClick={() => { setDeleteModal({ id: menu.row._id, name: menu.row.name }); setMenu(null); }}><LuTrash2 size={14} /> Delete</button>
                     </div>
                 </>
             )}
@@ -364,25 +377,25 @@ const AdminUsers = () => {
                                     {u.status === "active" && <span className="adm-ud-avatar-dot" />}
                                 </div>
                                 <div className="adm-ud-name">{u.name}</div>
-                                <span className="adm-ud-rolebadge">🎓 {u.role}</span>
+                                <span className="adm-ud-rolebadge">{u.role}</span>
 
                                 <div className="adm-ud-infocards">
                                     <div className="adm-ud-infocard">
-                                        <span className="adm-ud-infocard-icon">📅</span>
+                                        <span className="adm-ud-infocard-icon"><LuCalendar size={14} /></span>
                                         <div>
                                             <div className="adm-ud-infocard-label">Joined On</div>
                                             <div className="adm-ud-infocard-val">{fmtDateTime(u.createdAt)}</div>
                                         </div>
                                     </div>
                                     <div className="adm-ud-infocard">
-                                        <span className="adm-ud-infocard-icon">🛡️</span>
+                                        <span className="adm-ud-infocard-icon"><LuShieldCheck size={14} /></span>
                                         <div>
                                             <div className="adm-ud-infocard-label">Account Status</div>
                                             <div className="adm-ud-infocard-val"><Badge value={u.status} /></div>
                                         </div>
                                     </div>
                                     <div className="adm-ud-infocard">
-                                        <span className="adm-ud-infocard-icon">🧑‍💼</span>
+                                        <span className="adm-ud-infocard-icon"><LuUser size={14} /></span>
                                         <div>
                                             <div className="adm-ud-infocard-label">Admin Access</div>
                                             <div className="adm-ud-infocard-val">{u.isAdmin ? `Yes · ${ROLE_LABELS[u.adminRole] || "Admin"}` : "No"}</div>
@@ -394,43 +407,43 @@ const AdminUsers = () => {
                             {/* Right detail rows */}
                             <div className="adm-ud-rows">
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">✉</span><span className="adm-ud-row-label">Email</span>
+                                    <span className="adm-ud-row-icon"><LuMail size={14} /></span><span className="adm-ud-row-label">Email</span>
                                     <span className="adm-ud-row-val">{u.email}</span><CopyBtn value={u.email} />
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">👤</span><span className="adm-ud-row-label">Username</span>
+                                    <span className="adm-ud-row-icon"><LuUser size={14} /></span><span className="adm-ud-row-label">Username</span>
                                     <span className="adm-ud-row-val">{u.username}</span><CopyBtn value={u.username} />
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">💼</span><span className="adm-ud-row-label">Role</span>
+                                    <span className="adm-ud-row-icon"><LuShieldCheck size={14} /></span><span className="adm-ud-row-label">Role</span>
                                     <span className="adm-ud-row-val"><Badge value={u.role} tone="blue" /></span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">⚧</span><span className="adm-ud-row-label">Gender</span>
+                                    <span className="adm-ud-row-icon"><LuUser size={14} /></span><span className="adm-ud-row-label">Gender</span>
                                     <span className="adm-ud-row-val">{u.gender}</span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">📞</span><span className="adm-ud-row-label">Phone</span>
+                                    <span className="adm-ud-row-icon"><LuPhone size={14} /></span><span className="adm-ud-row-label">Phone</span>
                                     <span className="adm-ud-row-val">{u.phoneNumber || "—"}</span>{u.phoneNumber && <CopyBtn value={u.phoneNumber} />}
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">📈</span><span className="adm-ud-row-label">Status</span>
+                                    <span className="adm-ud-row-icon"><LuShieldCheck size={14} /></span><span className="adm-ud-row-label">Status</span>
                                     <span className="adm-ud-row-val"><Badge value={u.status} /></span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">🛡️</span><span className="adm-ud-row-label">Admin</span>
+                                    <span className="adm-ud-row-icon"><LuShieldCheck size={14} /></span><span className="adm-ud-row-label">Admin</span>
                                     <span className="adm-ud-row-val">{u.isAdmin ? `Yes · ${ROLE_LABELS[u.adminRole] || "Admin"}` : "No"}</span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">⭐</span><span className="adm-ud-row-label">Driver Rating</span>
-                                    <span className="adm-ud-row-val">⭐ {u.ratings?.driver?.average?.toFixed(1) || "0.0"} ({u.ratings?.driver?.count || 0} reviews)</span>
+                                    <span className="adm-ud-row-icon"><LuStar size={14} /></span><span className="adm-ud-row-label">Driver Rating</span>
+                                    <span className="adm-ud-row-val">★ {u.ratings?.driver?.average?.toFixed(1) || "0.0"} ({u.ratings?.driver?.count || 0} reviews)</span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">⭐</span><span className="adm-ud-row-label">Passenger Rating</span>
-                                    <span className="adm-ud-row-val">⭐ {u.ratings?.passenger?.average?.toFixed(1) || "0.0"} ({u.ratings?.passenger?.count || 0} reviews)</span>
+                                    <span className="adm-ud-row-icon"><LuStar size={14} /></span><span className="adm-ud-row-label">Passenger Rating</span>
+                                    <span className="adm-ud-row-val">★ {u.ratings?.passenger?.average?.toFixed(1) || "0.0"} ({u.ratings?.passenger?.count || 0} reviews)</span>
                                 </div>
                                 <div className="adm-ud-row">
-                                    <span className="adm-ud-row-icon">📅</span><span className="adm-ud-row-label">Joined</span>
+                                    <span className="adm-ud-row-icon"><LuCalendar size={14} /></span><span className="adm-ud-row-label">Joined</span>
                                     <span className="adm-ud-row-val">{fmtDateTime(u.createdAt)}</span>
                                 </div>
                             </div>
@@ -439,14 +452,14 @@ const AdminUsers = () => {
                         <div className="adm-ud-foot">
                             <span className="adm-ud-id">User ID: {idShort}</span>
                             <div className="adm-ud-foot-actions">
-                                <button className="adm-btn" onClick={() => openRoleModal(u)}>🛡️ Manage Role</button>
+                                <button className="adm-btn" onClick={() => openRoleModal(u)}>Manage Role</button>
                                 {u.status !== "frozen" ? (
-                                    <button className="adm-btn" onClick={() => setActionModal({ id: u._id, status: "frozen", name: u.name })}>❄ Freeze</button>
+                                    <button className="adm-btn" onClick={() => setActionModal({ id: u._id, status: "frozen", name: u.name })}>Freeze</button>
                                 ) : (
-                                    <button className="adm-btn success" onClick={() => setActionModal({ id: u._id, status: "active", name: u.name })}>☀ Unfreeze</button>
+                                    <button className="adm-btn success" onClick={() => setActionModal({ id: u._id, status: "active", name: u.name })}>Unfreeze</button>
                                 )}
                                 {statusButtons(u)}
-                                <button className="adm-btn danger" onClick={() => setDeleteModal({ id: u._id, name: u.name })}>🗑 Delete</button>
+                                <button className="adm-btn danger" onClick={() => setDeleteModal({ id: u._id, name: u.name })}>Delete</button>
                             </div>
                         </div>
                     </Modal>
