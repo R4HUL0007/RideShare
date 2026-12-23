@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axiosInstance from "../utils/axiosConfig";
 import { toast } from "react-toastify";
 import Sidebar from "../components/Sidebar";
+import PageLoader from "../components/PageLoader";
 // Eagerly bundled (not lazy) so the in-app Feedback tab renders instantly on
 // click with no separate chunk fetch that could fail on a stale deploy.
 import FeedbackPanel from "../components/FeedbackPanel";
@@ -647,7 +648,7 @@ const Dashboard = () => {
     // (caught by the ErrorBoundary, hence the "Something went wrong" screen that
     // a reload couldn't fix). If auth fails, checkAuth redirects to "/".
     if (!user) {
-        return <div style={{ minHeight: "100vh", background: "#0a0a0b" }} aria-busy="true" />;
+        return <PageLoader label="Signing you in…" />;
     }
 
     // Render the dashboard once the user is available.
@@ -697,7 +698,7 @@ const Dashboard = () => {
 
             {activeTab === 'home' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <DashboardHome
                             user={user}
                             onNavigate={setActiveTab}
@@ -707,7 +708,7 @@ const Dashboard = () => {
                 </div>
             ) : activeTab === 'profile' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <ProfilePage
                             onOpenSidebar={() => setSidebarOpen(true)}
                             onUserUpdated={(u) => setUser({ name: u.name, email: u.email, id: u._id })}
@@ -717,13 +718,13 @@ const Dashboard = () => {
                 </div>
             ) : activeTab === 'myVehicle' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <VehicleManager onOpenSidebar={() => setSidebarOpen(true)} />
                     </Suspense>
                 </div>
             ) : activeTab === 'createRide' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <CreateRideForm
                             onSuccess={fetchRides}
                             onOpenSidebar={() => setSidebarOpen(true)}
@@ -733,85 +734,85 @@ const Dashboard = () => {
                 </div>
             ) : activeTab === 'findRides' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <FindRides onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} user={user} />
                     </Suspense>
                 </div>
             ) : activeTab === 'requestRide' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <PersonalRide onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'driveRequests' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <DriverRides onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'myBookings' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <MyBookings user={user} onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'myRides' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <MyRides onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} onTrack={setTrackingRideId} />
                     </Suspense>
                 </div>
             ) : activeTab === 'chats' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <Chats user={user} onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'rideHistory' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <RideHistory user={user} onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'payments' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <PaymentHistory onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'earnings' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <Earnings onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'verification' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <DriverVerification onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'safety' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <SafetyCenter onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'support' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <Support onOpenSidebar={() => setSidebarOpen(true)} onNavigate={setActiveTab} />
                     </Suspense>
                 </div>
             ) : activeTab === 'sustainability' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <Sustainability onOpenSidebar={() => setSidebarOpen(true)} />
                     </Suspense>
                 </div>
             ) : activeTab === 'feedback' ? (
                 <div className="main-content">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <FeedbackPanel user={user} onOpenSidebar={() => setSidebarOpen(true)} />
                     </Suspense>
                 </div>
@@ -900,7 +901,7 @@ const Dashboard = () => {
             {/* Full-screen live tracking overlay (driver or passenger). */}
             {trackingRideId && (
                 <div className="rt-overlay-root">
-                    <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0a0a0b' }} />}>
+                    <Suspense fallback={<PageLoader />}>
                         <RideTracking
                             rideId={trackingRideId}
                             user={user}

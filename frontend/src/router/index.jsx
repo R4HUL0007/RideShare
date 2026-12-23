@@ -6,6 +6,7 @@ import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-d
 // that arrived after render, causing a misaligned flash on a cold first visit
 // (it looked fine after logout because the chunk was already cached).
 import Home from '../components/Home';
+import PageLoader from '../components/PageLoader';
 
 const Dashboard = lazy(() => import('../pages/Dashboard'));
 const AdminPanel = lazy(() => import('../pages/AdminPanel'));
@@ -15,7 +16,7 @@ const Privacy = lazy(() => import('../pages/Privacy'));
 const Terms = lazy(() => import('../pages/Terms'));
 const Feedback = lazy(() => import('../pages/Feedback'));
 
-const Loading = () => <div style={{ minHeight: '100vh', background: '#0a0a0b' }} />;
+const Loading = () => <PageLoader />;
 
 // Map of route paths to tab keys used by the Dashboard component
 const TAB_ROUTES = [

@@ -1,6 +1,22 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import {
+    LuCar,
+    LuSearch,
+    LuPlus,
+    LuZap,
+    LuCalendar,
+    LuTicket,
+    LuMapPin,
+    LuArrowRight,
+    LuChevronRight,
+    LuLogOut,
+    LuShare2,
+    LuUser,
+    LuMessageSquare,
+    LuMenu,
+} from "react-icons/lu";
 import axiosInstance from "../utils/axiosConfig";
 import { getUserVehicles } from "../services/vehicleService";
 import { getMyImpact } from "../services/sustainabilityService";
@@ -11,91 +27,6 @@ import TiltCard from "./TiltCard";
 import { API_BASE_URL } from "../utils/constants";
 import carImg from "../assets/images/Car.png";
 import "../styles/dashboardHome.css";
-
-/* ---------------- Minimal 1.75px stroke icons ---------------- */
-const I = {
-    car: (
-        <>
-            <path d="M5 17H4a2 2 0 0 1-2-2v-3.2a2 2 0 0 1 .4-1.2l1.8-2.4A2 2 0 0 1 5.8 7H15l3.4 4.2 1.8.6A2 2 0 0 1 22 13.7V15a2 2 0 0 1-2 2h-1" />
-            <circle cx="7" cy="17" r="2" />
-            <circle cx="17" cy="17" r="2" />
-            <line x1="9" y1="17" x2="15" y2="17" />
-        </>
-    ),
-    search: (
-        <>
-            <circle cx="11" cy="11" r="7.5" />
-            <line x1="20.5" y1="20.5" x2="16.4" y2="16.4" />
-        </>
-    ),
-    plus: (
-        <>
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-        </>
-    ),
-    bolt: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
-    calendar: (
-        <>
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-        </>
-    ),
-    ticket: (
-        <>
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-        </>
-    ),
-    pin: (
-        <>
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-            <circle cx="12" cy="10" r="3" />
-        </>
-    ),
-    arrow: (
-        <>
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-        </>
-    ),
-    chevron: <polyline points="9 18 15 12 9 6" />,
-    logout: (
-        <>
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-        </>
-    ),
-    share: (
-        <>
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-        </>
-    ),
-};
-
-const Svg = ({ children, size = 18 }) => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-    >
-        {children}
-    </svg>
-);
 
 const formatDateTime = (d) => {
     if (!d) return "";
@@ -121,10 +52,6 @@ const timeAgo = (d) => {
     return `${Math.floor(diff / 86400)}d ago`;
 };
 
-/**
- * DashboardHome — focused, calm home screen built around RidexShare's three
- * core flows: Find a Shared Ride, Offer a Ride, and Request a Personal Ride.
- */
 const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
     const [created, setCreated] = useState([]);
     const [booked, setBooked] = useState([]);
@@ -193,7 +120,6 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
         } catch { /* dismissed */ }
     };
 
-    /* ---------------- derived data ---------------- */
     const now = Date.now();
     const isUpcoming = (r) => {
         const t = r?.timing ? new Date(r.timing).getTime() : 0;
@@ -240,7 +166,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
             {/* ---------- Top bar ---------- */}
             <header className="dh-navbar">
                 <button className="dh-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                    <Svg size={20}><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></Svg>
+                    <LuMenu size={19} />
                 </button>
 
                 <div className="dh-navbar-welcome">
@@ -266,24 +192,19 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                     {user?.email && <div className="dh-menu-email">{user.email}</div>}
                                 </div>
                                 <button className="dh-menu-item" role="menuitem" onClick={() => { setMenuOpen(false); onNavigate("profile"); }}>
-                                    <Svg size={15}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></Svg>
-                                    My Profile
+                                    <LuUser size={15} /> My Profile
                                 </button>
                                 <button className="dh-menu-item" role="menuitem" onClick={() => { setMenuOpen(false); onNavigate("myVehicle"); }}>
-                                    <Svg size={15}>{I.car}</Svg>
-                                    My Vehicle
+                                    <LuCar size={15} /> My Vehicle
                                 </button>
                                 <button className="dh-menu-item" role="menuitem" onClick={handleInvite}>
-                                    <Svg size={15}>{I.share}</Svg>
-                                    Invite Friends
+                                    <LuShare2 size={15} /> Invite Friends
                                 </button>
                                 <button className="dh-menu-item" role="menuitem" onClick={() => { setMenuOpen(false); onNavigate("feedback"); }}>
-                                    <Svg size={15}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></Svg>
-                                    Send Feedback
+                                    <LuMessageSquare size={15} /> Send Feedback
                                 </button>
                                 <button className="dh-menu-item danger" role="menuitem" onClick={handleLogout}>
-                                    <Svg size={15}>{I.logout}</Svg>
-                                    Logout
+                                    <LuLogOut size={15} /> Logout
                                 </button>
                             </div>
                         )}
@@ -291,11 +212,14 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                 </div>
             </header>
 
-            {/* ---------- Two-column workspace: main + calm rail ---------- */}
+            {/* ---------- Two-column workspace ---------- */}
             <div className="dh-layout">
                 <div className="dh-main">
-                    {/* ---------- Hero ---------- */}
-                    <section className="dh-hero dh-rise">
+                    {/* ---------- Hero with 3D Aurora + Spatial Car Stage ---------- */}
+                    <section className="dh-hero rs-hero-aurora dh-rise">
+                        <div className="rs-aurora-blob one" aria-hidden="true" />
+                        <div className="rs-aurora-blob two" aria-hidden="true" />
+
                         <div className="dh-hero-left">
                             <span className="dh-eyebrow">Campus Mobility</span>
                             <h1 className="dh-hero-title">Where are you headed?</h1>
@@ -305,28 +229,31 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                             </p>
                             <div className="dh-hero-cta">
                                 <button className="dh-hero-btn primary" onClick={() => onNavigate("findRides")}>
-                                    <Svg size={16}>{I.search}</Svg>
-                                    Find a Ride
+                                    <LuSearch size={15} /> Find a Ride
                                 </button>
                                 <button className="dh-hero-btn" onClick={() => onNavigate("createRide")}>
-                                    <Svg size={16}>{I.plus}</Svg>
-                                    Offer a Ride
+                                    <LuPlus size={15} /> Offer a Ride
                                 </button>
                                 <button className="dh-hero-btn subtle" onClick={() => onNavigate("requestRide")}>
                                     Request Personal Ride
                                 </button>
                             </div>
                         </div>
+
                         <div className="dh-hero-scene rs-3d-stage" aria-hidden="true">
                             <span className="rs-3d-chip top"><span className="rs-3d-chip-dot" /> Campus Hub</span>
                             <div className="rs-3d-grid" />
+                            <svg className="rs-3d-route-arc" viewBox="0 0 260 110" fill="none">
+                                <path className="rs-arc-track" d="M 18 22 Q 130 96 242 84" />
+                                <path className="rs-arc-pulse" d="M 18 22 Q 130 96 242 84" />
+                            </svg>
                             <div className="rs-3d-glow" />
                             <img className="rs-3d-car" src={carImg} alt="" />
                             <span className="rs-3d-chip bottom">Live Route Match</span>
                         </div>
                     </section>
 
-                    {/* ---------- Core Flows (3-card primary stage with 3D tilt) ---------- */}
+                    {/* ---------- Core Flows (3-card interactive 3D stage) ---------- */}
                     <section className="dh-section">
                         <div className="dh-section-head">
                             <h2 className="dh-section-title">How would you like to travel?</h2>
@@ -335,19 +262,19 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                             <TiltCard
                                 as="button"
                                 type="button"
-                                className="dh-core-card primary dh-rise"
+                                className="dh-core-card primary rs-beam dh-rise"
                                 onClick={() => onNavigate("findRides")}
                             >
                                 <div className="dh-core-top">
                                     <span className="dh-core-tag">01 · Shared Carpool</span>
-                                    <span className="dh-core-icon"><Svg size={18}>{I.search}</Svg></span>
+                                    <span className="dh-core-icon"><LuSearch size={17} /></span>
                                 </div>
                                 <h3 className="dh-core-title">Find a Shared Ride</h3>
                                 <p className="dh-core-desc">
                                     Search rides heading your way, see route match scores, and split the cost with campus riders.
                                 </p>
                                 <span className="dh-core-foot">
-                                    Search rides <Svg size={14}>{I.arrow}</Svg>
+                                    Search rides <LuArrowRight size={14} />
                                 </span>
                             </TiltCard>
 
@@ -355,19 +282,19 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 as="button"
                                 type="button"
                                 className="dh-core-card dh-rise"
-                                style={{ animationDelay: "50ms" }}
+                                style={{ animationDelay: "70ms" }}
                                 onClick={() => onNavigate("createRide")}
                             >
                                 <div className="dh-core-top">
                                     <span className="dh-core-tag">02 · Drive &amp; Share</span>
-                                    <span className="dh-core-icon"><Svg size={18}>{I.car}</Svg></span>
+                                    <span className="dh-core-icon"><LuCar size={17} /></span>
                                 </div>
                                 <h3 className="dh-core-title">Offer a Ride</h3>
                                 <p className="dh-core-desc">
                                     Post your route, departure time, and open seats to share fuel costs with verified riders.
                                 </p>
                                 <span className="dh-core-foot">
-                                    Create a ride <Svg size={14}>{I.arrow}</Svg>
+                                    Create a ride <LuArrowRight size={14} />
                                 </span>
                             </TiltCard>
 
@@ -375,29 +302,28 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 as="button"
                                 type="button"
                                 className="dh-core-card dh-rise"
-                                style={{ animationDelay: "100ms" }}
+                                style={{ animationDelay: "140ms" }}
                                 onClick={() => onNavigate("requestRide")}
                             >
                                 <div className="dh-core-top">
                                     <span className="dh-core-tag">03 · No Match? On-Demand</span>
-                                    <span className="dh-core-icon"><Svg size={18}>{I.bolt}</Svg></span>
+                                    <span className="dh-core-icon"><LuZap size={17} /></span>
                                 </div>
                                 <h3 className="dh-core-title">Request a Personal Ride</h3>
                                 <p className="dh-core-desc">
                                     Can't find a matching carpool? Broadcast a direct Bike, Auto, or Car request to nearby drivers.
                                 </p>
                                 <span className="dh-core-foot">
-                                    Request now <Svg size={14}>{I.arrow}</Svg>
+                                    Request now <LuArrowRight size={14} />
                                 </span>
                             </TiltCard>
                         </div>
                     </section>
 
-                    {/* ---------- Personalized recommendations (renders only if present) ---------- */}
                     <Recommendations onNavigate={onNavigate} />
 
                     {/* ---------- Next Trip ---------- */}
-                    <section className="dh-section">
+                    <section className="dh-section dh-rise" style={{ animationDelay: "180ms" }}>
                         <div className="dh-section-head">
                             <h2 className="dh-section-title">Next Trip</h2>
                             {upcoming.length > 1 && (
@@ -412,22 +338,22 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                             <div className="dh-card dh-next">
                                 <div className="dh-next-main">
                                     <div className="dh-next-route">
-                                        <Svg size={16}>{I.pin}</Svg>
+                                        <LuMapPin size={15} />
                                         <span className="dh-next-text" title={nextRide.source ? `${nextRide.source} → ${nextRide.destination}` : nextRide.destination}>
                                             {nextRide.source ? `${nextRide.source} → ${nextRide.destination}` : nextRide.destination}
                                         </span>
                                         <span className={`dh-status ${String(nextRide.status).toLowerCase()}`}>{nextRide.status}</span>
                                     </div>
                                     <div className="dh-next-meta">
-                                        <span><Svg size={14}>{I.calendar}</Svg> {formatDateTime(nextRide.timing)}</span>
-                                        <span><Svg size={14}>{I.car}</Svg> {nextRide.seatsAvailable} seat{nextRide.seatsAvailable !== 1 ? "s" : ""} left</span>
+                                        <span><LuCalendar size={14} /> {formatDateTime(nextRide.timing)}</span>
+                                        <span><LuCar size={14} /> {nextRide.seatsAvailable} seat{nextRide.seatsAvailable !== 1 ? "s" : ""} left</span>
                                     </div>
                                 </div>
                                 <button
                                     className="dh-next-cta"
                                     onClick={() => onNavigate(created.some((r) => r._id === nextRide._id) ? "myRides" : "myBookings")}
                                 >
-                                    Open trip <Svg size={14}>{I.chevron}</Svg>
+                                    Open trip <LuChevronRight size={14} />
                                 </button>
                             </div>
                         ) : (
@@ -444,7 +370,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                     </section>
 
                     {/* ---------- Quiet Summary Metrics Strip ---------- */}
-                    <section className="dh-section">
+                    <section className="dh-section dh-rise" style={{ animationDelay: "220ms" }}>
                         <div className="dh-metrics-bar">
                             <div className="dh-metric">
                                 <span className="dh-metric-val">{loading ? "—" : created.length}</span>
@@ -466,29 +392,27 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                     </section>
                 </div>
 
-                {/* ---------- Right rail (calm, high-signal) ---------- */}
+                {/* ---------- Right rail ---------- */}
                 <aside className="dh-rail">
-                    {/* Trips quick-access */}
-                    <section className="dh-card dh-rail-links">
+                    <section className="dh-card dh-rail-links dh-rise" style={{ animationDelay: "60ms" }}>
                         <h2 className="dh-rail-title">Your Trips</h2>
                         <button type="button" className="dh-rail-link" onClick={() => onNavigate("myRides")}>
                             <span className="dh-rail-link-l">
-                                <Svg size={16}>{I.calendar}</Svg>
+                                <LuCalendar size={15} />
                                 <span>My Rides</span>
                             </span>
                             <span className="dh-rail-count">{loading ? "—" : created.length}</span>
                         </button>
                         <button type="button" className="dh-rail-link" onClick={() => onNavigate("myBookings")}>
                             <span className="dh-rail-link-l">
-                                <Svg size={16}>{I.ticket}</Svg>
+                                <LuTicket size={15} />
                                 <span>My Bookings</span>
                             </span>
                             <span className="dh-rail-count">{loading ? "—" : booked.length}</span>
                         </button>
                     </section>
 
-                    {/* Vehicles */}
-                    <section className="dh-card">
+                    <section className="dh-card dh-rise" style={{ animationDelay: "110ms" }}>
                         <div className="dh-section-head">
                             <h2 className="dh-rail-title">Vehicles</h2>
                             <button className="dh-link" onClick={() => onNavigate("myVehicle")}>
@@ -518,8 +442,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                         )}
                     </section>
 
-                    {/* Monthly Impact (monochrome, understated) */}
-                    <section className="dh-card dh-impact">
+                    <section className="dh-card dh-impact dh-rise" style={{ animationDelay: "160ms" }}>
                         <div className="dh-section-head">
                             <h2 className="dh-rail-title">This Month</h2>
                             <button className="dh-link" onClick={() => onNavigate("sustainability")}>Full impact</button>
@@ -540,8 +463,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                         </dl>
                     </section>
 
-                    {/* Recent Activity */}
-                    <section className="dh-card">
+                    <section className="dh-card dh-rise" style={{ animationDelay: "210ms" }}>
                         <div className="dh-section-head">
                             <h2 className="dh-rail-title">Recent Activity</h2>
                             <button className="dh-link" onClick={() => onNavigate("rideHistory")}>History</button>

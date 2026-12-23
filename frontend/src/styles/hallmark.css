@@ -272,12 +272,185 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------------- Branded Orbital PageLoader ---------------- */
+.rs-loader-wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--rs-canvas);
+  color: var(--rs-text);
+  animation: rs-fade-in 0.2s ease-out both;
+}
+
+@keyframes rs-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.rs-loader-orb {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rs-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  border-top-color: #fafafa;
+  border-right-color: rgba(129, 140, 248, 0.75);
+  animation: rs-spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.rs-loader-ring.inner {
+  inset: 8px;
+  border-top-color: rgba(52, 211, 153, 0.8);
+  border-right-color: transparent;
+  animation: rs-spin 1.35s linear infinite reverse;
+}
+
+.rs-loader-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  animation: rs-breathe 1.8s ease-in-out infinite;
+}
+
+.rs-loader-text {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--rs-muted);
+}
+
+@keyframes rs-spin { to { transform: rotate(360deg); } }
+@keyframes rs-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.85; }
+  50%      { transform: scale(1.04); opacity: 1; }
+}
+
+/* ---------------- Ambient Moving Aurora + Route Arc ---------------- */
+.rs-hero-aurora {
+  position: relative;
+  overflow: hidden;
+}
+
+.rs-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(65px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.32;
+}
+
+.rs-aurora-blob.one {
+  width: 320px;
+  height: 220px;
+  top: -80px;
+  right: 12%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.48), transparent 70%);
+  animation: rs-aurora-drift 11s ease-in-out infinite alternate;
+}
+
+.rs-aurora-blob.two {
+  width: 260px;
+  height: 200px;
+  bottom: -90px;
+  left: 28%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.34), transparent 70%);
+  animation: rs-aurora-drift 14s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes rs-aurora-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(28px, -18px) scale(1.12); }
+}
+
+/* Animated glowing SVG route arc beneath the 3D floating car */
+.rs-3d-route-arc {
+  position: absolute;
+  inset: 14% 4% 8%;
+  width: 92%;
+  height: 78%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rs-arc-track {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.rs-arc-pulse {
+  stroke: url(#rs-arc-grad);
+  stroke: #34d399;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 42 260;
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.8));
+  animation: rs-arc-travel 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes rs-arc-travel {
+  from { stroke-dashoffset: 300; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Subtle luminous border highlight on primary core flow card */
+.rs-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.34), rgba(129, 140, 248, 0.25) 45%, rgba(52, 211, 153, 0.25) 75%, transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+.rs-beam:hover::after { opacity: 1; }
+
+/* ---------------- Unified Page Topbar & Spacing Consistency ---------------- */
+.fr-topbar, .cr-topbar, .mb-topbar, .mr-topbar, .rh-topbar,
+.pay-topbar, .pf-topbar, .vm-topbar, .dv-topbar, .sf-topbar,
+.sup-topbar, .su-topbar, .rrp-head {
+  border-bottom: 1px solid var(--rs-border);
+  padding-bottom: 0.9rem;
+}
+
+/* Consistent crisp inputs across all pages */
+.fr-input, .cr-input, .rrp-input, .pay-input, .pf-input, .vm-input {
+  background: #131316 !important;
+  border: 1px solid var(--rs-border) !important;
+  color: var(--rs-text) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+.fr-input:focus, .cr-input:focus, .rrp-input:focus, .pay-input:focus, .pf-input:focus, .vm-input:focus {
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06) !important;
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   .fr-root, .cr-root, .rrp-page, .mb-root, .mr-root, .rh-root,
   .pay-root, .pf-root, .vm-root, .dv-root, .sf-root, .sup-root,
-  .sus-root, .ch-root, .fb-root,
-  .rs-3d-grid, .rs-3d-car, .rs-3d-chip {
+  .su-root, .ch-root, .fb-root,
+  .rs-3d-grid, .rs-3d-car, .rs-3d-chip, .rs-aurora-blob, .rs-arc-pulse,
+  .rs-loader-ring, .rs-loader-logo {
     animation: none !important;
   }
   .rs-tilt { transform: none !important; }
