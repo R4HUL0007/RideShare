@@ -10,13 +10,8 @@ android {
         applicationId "online.ridexshare.app"
         minSdk 23
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
-
-        resValue "string", "app_name", "RidexShare"
-        resValue "string", "host_name", "ridexshare.online"
-        resValue "string", "launch_url", "https://ridexshare.online/dashboard"
-        resValue "string", "asset_statements", '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://ridexshare.online"}}]'
+        versionCode 2
+        versionName "1.0.1"
     }
 
     signingConfigs {
@@ -43,5 +38,5 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
 }

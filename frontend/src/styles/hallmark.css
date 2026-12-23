@@ -744,3 +744,114 @@ html, body {
   background: linear-gradient(90deg, transparent, var(--di-glow), #ffffff) !important;
   opacity: 0.78 !important;
 }
+
+/* ============================================================================
+   Native Mobile App Shell & Bottom Tab Bar (<= 768px / Android APK)
+   ============================================================================ */
+.rs-mobile-tabbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  html, body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  button, a, .nav-item, .rs-mtab {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .main-content {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: hidden;
+  }
+
+  /* Floating bottom tab bar replaces web-style floating hamburger button */
+  .sidebar-toggle {
+    display: none !important;
+  }
+
+  .rs-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 0.42rem 0.35rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(10, 10, 12, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .rs-mtab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.32rem 0.2rem;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #71717a;
+    font-family: var(--rs-font-sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: color 0.16s ease, transform 0.14s ease, background 0.16s ease;
+  }
+
+  .rs-mtab:active {
+    transform: scale(0.92);
+  }
+
+  .rs-mtab.active {
+    color: #fafafa;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .rs-mtab-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .rs-mtab-dot {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 2px #0a0a0c;
+  }
+
+  /* Lift AI Assistant floating button above the mobile bottom tab bar */
+  .ai-fab, .asst-fab, .assistant-fab {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+  }
+
+  /* Compact, native mobile spacing on inner pages */
+  .dh-root, .fr-root, .cr-root, .rrq, .mb-root, .mr-root,
+  .rh-root, .pay-root, .pf-root, .dv-root, .vf-root, .sf-root,
+  .sup-root, .su-root, .fbp-root {
+    padding: 0.85rem 0.85rem 1.25rem !important;
+  }
+
+  /* Stack desktop grids cleanly on phone screens */
+  .dh-core-grid, .dh-workspace, .payh-stats, .sf-features, .sf-ov-stats {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -279,6 +279,53 @@ const Sidebar = ({ user, activeTab, setActiveTab, sidebarOpen, setSidebarOpen })
           </button>
         </div>
       </div>
+
+      {/* Native Mobile Bottom Navigation Bar (shown on <= 768px screens) */}
+      <nav className="rs-mobile-tabbar" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`rs-mtab ${activeTab === 'home' ? 'active' : ''}`}
+          onClick={() => go('home')}
+        >
+          <LuHouse size={20} />
+          <span>Home</span>
+        </button>
+        <button
+          type="button"
+          className={`rs-mtab ${activeTab === 'findRides' ? 'active' : ''}`}
+          onClick={() => go('findRides')}
+        >
+          <LuSearch size={20} />
+          <span>Find</span>
+        </button>
+        <button
+          type="button"
+          className={`rs-mtab ${activeTab === 'createRide' ? 'active' : ''}`}
+          onClick={() => go('createRide')}
+        >
+          <LuCirclePlus size={20} />
+          <span>Offer</span>
+        </button>
+        <button
+          type="button"
+          className={`rs-mtab ${activeTab === 'requestRide' ? 'active' : ''}`}
+          onClick={() => go('requestRide')}
+        >
+          <LuZap size={20} />
+          <span>Personal</span>
+        </button>
+        <button
+          type="button"
+          className={`rs-mtab ${sidebarOpen ? 'active' : ''}`}
+          onClick={toggleSidebar}
+        >
+          <span className="rs-mtab-icon-wrap">
+            <LuMenu size={20} />
+            {unread > 0 && <span className="rs-mtab-dot" />}
+          </span>
+          <span>Menu</span>
+        </button>
+      </nav>
     </>
   );
 };
