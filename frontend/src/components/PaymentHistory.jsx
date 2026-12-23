@@ -1,8 +1,19 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
+import {
+    LuCreditCard,
+    LuCircleCheck,
+    LuClock,
+    LuIndianRupee,
+    LuReceipt,
+    LuSearch,
+    LuRotateCcw,
+    LuMenu,
+} from "react-icons/lu";
 import { getMyPayments, confirmCompletion } from "../services/paymentService";
 import { StatusBadge, EscrowBadge } from "./payments/PaymentDialogs";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import "../styles/payments.css";
 
 const ReceiptModal = lazy(() => import("./payments/ReceiptModal"));
@@ -21,20 +32,17 @@ const STATUS_OPTIONS = [
 
 const SCOPE_OPTIONS = [{ value: "month", label: "This Month" }, { value: "all", label: "All time" }];
 
-/* ---------------- stat card (with sparkline) ---------------- */
+/* ---------------- stat card (3D TiltCard, clean Lucide icon) ---------------- */
 function PStat({ icon, label, value, sub, accent }) {
     return (
-        <div className={`payh-stat accent-${accent}`}>
+        <TiltCard className={`payh-stat accent-${accent}`} maxTilt={4}>
             <div className="payh-stat-head">
                 <span className="payh-stat-icon">{icon}</span>
                 <span className="payh-stat-label">{label}</span>
-                <svg className="payh-stat-spark" viewBox="0 0 64 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M1 18 L10 12 L18 16 L27 7 L36 13 L45 5 L54 10 L63 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
             </div>
             <div className="payh-stat-value">{value}</div>
             {sub ? <div className="payh-stat-sub">{sub}</div> : null}
-        </div>
+        </TiltCard>
     );
 }
 
@@ -150,11 +158,11 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
             <div className="pay-topbar">
                 {onOpenSidebar && (
                     <button className="pay-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                        <LuMenu size={20} />
                     </button>
                 )}
                 <span className="payh-title-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /><circle cx="17" cy="14" r="1.4" /></svg>
+                    <LuCreditCard size={20} />
                 </span>
                 <div className="pay-heading">
                     <h1 className="pay-page-title">Payment History</h1>
@@ -165,13 +173,13 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
             {/* Stats */}
             <div className="payh-stats">
                 <PStat accent="violet" label="Total Payments" sub="All time payments" value={loading ? "—" : stats.total}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>} />
+                    icon={<LuCreditCard size={18} />} />
                 <PStat accent="green" label="Completed" sub="Successful payments" value={loading ? "—" : stats.completed}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11.5 14.5 16 9.5" /></svg>} />
+                    icon={<LuCircleCheck size={18} />} />
                 <PStat accent="amber" label="Pending" sub="Awaiting completion" value={loading ? "—" : stats.pending}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>} />
+                    icon={<LuClock size={18} />} />
                 <PStat accent="blue" label="Total Amount" sub="Total amount paid" value={loading ? "—" : `₹${stats.amount}`}
-                    icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>} />
+                    icon={<LuIndianRupee size={18} />} />
             </div>
 
             {/* Filters */}
@@ -189,7 +197,7 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
                     <ThemedSelect id="pay-status" theme="dark" value={status} onChange={setStatus} options={STATUS_OPTIONS} ariaLabel="Status filter" />
                 </div>
                 <button className="pay-btn ghost payh-clear" onClick={clearFilters} disabled={!hasFilters}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>
+                    <LuRotateCcw size={14} />
                     Clear Filters
                 </button>
             </div>
@@ -201,12 +209,12 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
                         <div><div className="pay-skeleton" /><div className="pay-skeleton" /><div className="pay-skeleton" /></div>
                     ) : filtered.length === 0 ? (
                         <div className="payh-empty-card">
-                            <span className="payh-empty-art" aria-hidden="true">🧾</span>
+                            <span className="payh-empty-art" aria-hidden="true"><LuReceipt size={28} /></span>
                             <span className="pay-empty-title">No payments yet</span>
                             <span className="pay-empty-sub">Payments for your booked rides will appear here.</span>
                             <button className="pay-btn payh-book" onClick={() => onNavigate?.("findRides")}>
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>
-                                Book a Ride
+                                <LuSearch size={15} />
+                                Find a Ride
                             </button>
                         </div>
                     ) : (

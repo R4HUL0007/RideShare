@@ -207,40 +207,126 @@ html, body {
   50%      { transform: translateY(-4px); }
 }
 
-/* ---------------- App-Wide Card & Icon Restraint (Anti-AI-Slop) ----------------
-   Harmonizes surfaces, borders, hover physics, and removes garish neon gradient
-   icon squares across Payments, Earnings, Safety, Sustainability, Support,
-   Profile, Vehicles, My Rides, My Bookings, and Find Rides. */
+/* ---------------- App-Wide Card, 3D Hover & Icon Architecture ----------------
+   Harmonizes surfaces, borders, 3D hover elevation, and replaces garish neon
+   gradient icon squares across EVERY page in the app (Payments, Earnings,
+   Ride History, My Bookings, My Rides, Profile, Verification, Safety,
+   Sustainability, Support, Vehicles, Find Rides, Create Ride, Personal Ride). */
 .fr-searchbar, .fr-card, .cr-card, .rrp-card,
-.mb-card, .mr-card, .rh-card, .pay-card, .pay-stat,
-.pf-card, .vm-card, .dv-card, .sf-card, .sf-feature, .sf-ov-stat, .sf-stat,
+.mb-card, .mb-stat, .mr-card, .mr-stat,
+.rh-card, .rh-stat,
+.pay-card, .pay-stat, .payh-stat, .payh-feature, .payh-help, .payh-card, .payh-panel,
+.pf-card, .pf-stat, .vm-card, .dv-card, .vf-benefit,
+.sf-card, .sf-feature, .sf-ov-stat, .sf-stat,
 .sup-card, .su-card, .su-panel {
-  background: var(--rs-surface) !important;
-  border-color: var(--rs-border) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -18px rgba(0, 0, 0, 0.75) !important;
-  transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
-}
-
-.fr-card:hover, .mb-card:hover, .mr-card:hover, .vm-card:hover,
-.sf-feature:hover, .su-card:hover {
-  border-color: var(--rs-border-strong) !important;
-  transform: translateY(-2px);
-}
-
-/* Neutralize loud neon gradient icon squares across secondary pages */
-.pay-stat-icon, .sf-icon, .sf-feature-icon, .su-card-icon, .sup-icon, .vm-icon, .dv-icon,
-.mb-stat-icon, .mr-stat-icon, .rh-stat-icon, .rs-stat-icon, .pub-card-icon {
-  background: var(--rs-surface-2) !important;
+  background: linear-gradient(180deg, #141418 0%, #101013 100%) !important;
   border: 1px solid var(--rs-border) !important;
-  color: var(--rs-text) !important;
-  box-shadow: none !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 28px -18px rgba(0, 0, 0, 0.78) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease,
+              box-shadow 0.25s ease !important;
 }
 
-/* Keep Safety Center SOS icon semantically recognizable without garish neon */
-.sf-feature-icon.red {
-  background: rgba(239, 68, 68, 0.14) !important;
+/* Tactile 3D lift + specular top highlight on interactive cards across all pages */
+.fr-card:hover, .mb-card:hover, .mb-stat:hover, .mr-card:hover,
+.rh-card:hover, .rh-stat:hover,
+.payh-stat:hover, .payh-feature:hover, .payh-help:hover,
+.pf-stat:hover, .vm-card:hover, .vf-benefit:hover,
+.sf-feature:hover, .sf-ov-stat:hover, .su-card:hover {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  transform: perspective(900px) translateY(-3px) rotateX(1.5deg) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09) inset,
+              0 18px 36px -16px rgba(0, 0, 0, 0.85),
+              0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Replace EVERY neon gradient icon square across ALL pages with sleek obsidian
+   glass icon wells + refined subtle semantic icon tinting (never garish neon) */
+.pay-stat-icon, .payh-title-icon, .payh-stat-icon, .payh-help-icon, .payh-feature-icon,
+.payh-stat.accent-violet .payh-stat-icon,
+.payh-stat.accent-green .payh-stat-icon,
+.payh-stat.accent-amber .payh-stat-icon,
+.payh-stat.accent-blue .payh-stat-icon,
+.payh-feature-icon.green, .payh-feature-icon.blue, .payh-feature-icon.amber,
+.rh-title-icon, .rh-stat-icon,
+.rh-stat.accent-violet .rh-stat-icon,
+.rh-stat.accent-blue .rh-stat-icon,
+.rh-stat.accent-green .rh-stat-icon,
+.rh-stat.accent-amber .rh-stat-icon,
+.mb-stat-icon, .mb-stat-icon.accent-violet, .mb-stat-icon.accent-green, .mb-stat-icon.accent-red, .mb-stat-icon.accent-blue,
+.mr-stat-icon,
+.pf-stat-icon, .accent-blue .pf-stat-icon, .accent-violet .pf-stat-icon, .accent-green .pf-stat-icon, .accent-amber .pf-stat-icon,
+.pf-impact-icon, .pf-impact-icon.green, .pf-impact-icon.blue, .pf-impact-icon.violet,
+.vf-benefit-icon, .vf-benefit-icon.green, .vf-benefit-icon.blue, .vf-benefit-icon.violet, .vf-benefit-icon.amber,
+.sf-icon, .sf-feature-icon, .sf-feature-icon.pink, .sf-feature-icon.green,
+.su-card-icon, .su-title-icon, .sup-icon, .vm-icon, .dv-icon,
+.rs-stat-icon, .pub-card-icon {
+  background: linear-gradient(145deg, #1d1d22 0%, #141418 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #e4e4e7 !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+}
+
+/* Subtle, tasteful semantic icon stroke tints (no neon boxes) */
+.payh-stat.accent-green .payh-stat-icon, .payh-feature-icon.green,
+.mb-stat-icon.accent-green, .rh-stat.accent-green .rh-stat-icon,
+.vf-benefit-icon.green, .sf-feature-icon.green, .pf-impact-icon.green, .su-title-icon {
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.22) !important;
+}
+.payh-stat.accent-amber .payh-stat-icon, .payh-feature-icon.amber,
+.rh-stat.accent-amber .rh-stat-icon, .vf-benefit-icon.amber {
+  color: #fbbf24 !important;
+  border-color: rgba(251, 191, 36, 0.22) !important;
+}
+.payh-stat.accent-blue .payh-stat-icon, .payh-feature-icon.blue,
+.mb-stat-icon.accent-blue, .rh-stat.accent-blue .rh-stat-icon,
+.vf-benefit-icon.blue, .pf-impact-icon.blue {
+  color: #60a5fa !important;
+  border-color: rgba(96, 165, 250, 0.22) !important;
+}
+.payh-title-icon, .rh-title-icon, .payh-help-icon,
+.payh-stat.accent-violet .payh-stat-icon, .mb-stat-icon.accent-violet,
+.rh-stat.accent-violet .rh-stat-icon, .vf-benefit-icon.violet, .pf-impact-icon.violet {
+  color: #a5b4fc !important;
+  border-color: rgba(165, 180, 252, 0.22) !important;
+}
+.sf-feature-icon.red, .sf-feature-icon.pink, .mb-stat-icon.accent-red {
+  background: rgba(239, 68, 68, 0.12) !important;
   border-color: rgba(239, 68, 68, 0.28) !important;
   color: #f87171 !important;
+}
+
+/* Subtle hover icon scale across stat & feature cards */
+.payh-stat:hover .payh-stat-icon, .payh-feature:hover .payh-feature-icon,
+.rh-stat:hover .rh-stat-icon, .mb-stat:hover .mb-stat-icon,
+.sf-feature:hover .sf-feature-icon, .vf-benefit:hover .vf-benefit-icon {
+  transform: scale(1.06);
+}
+
+/* Tone down the colored stat labels so numbers lead the visual hierarchy */
+.payh-stat-label, .rh-stat-label {
+  color: var(--rs-text-2) !important;
+}
+
+/* Remove fake static zigzag sparklines on KPI cards */
+.payh-stat-spark, .rh-stat-spark {
+  display: none !important;
+}
+
+/* Style empty-state icons cleanly */
+.payh-empty-art {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 1rem;
+  background: var(--rs-surface-2);
+  border: 1px solid var(--rs-border);
+  color: var(--rs-text-2);
+  margin-bottom: 0.4rem;
 }
 
 /* Landing page 3D Tilt cards polish */
