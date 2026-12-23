@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "online.ridexshare.app",
+      "sha256_cert_fingerprints": [
+        "54:70:B3:5F:B8:81:2A:41:17:BD:AB:76:4E:F9:92:60:DE:62:14:E0:1F:67:D9:E1:F5:5C:F2:90:37:B9:8B:53"
+      ]
+    }
+  }
+]

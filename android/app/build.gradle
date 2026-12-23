@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'online.ridexshare.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "online.ridexshare.app"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        resValue "string", "app_name", "RidexShare"
+        resValue "string", "host_name", "ridexshare.online"
+        resValue "string", "launch_url", "https://ridexshare.online/dashboard"
+        resValue "string", "asset_statements", '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://ridexshare.online"}}]'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../keystore.jks")
+            storePassword System.getenv("RS_KEYSTORE_PASS") ?: "ridexshare2026"
+            keyAlias System.getenv("RS_KEY_ALIAS") ?: "ridexshare"
+            keyPassword System.getenv("RS_KEY_PASS") ?: "ridexshare2026"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

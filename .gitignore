@@ -56,3 +56,10 @@ Thumbs.db
 # Local Razorpay setup helpers (contain test creds — keep local, never commit)
 RAZORPAY_SETUP_GUIDE.md
 backend/scripts/createRazorpayTestUser.js
+
+# Android build outputs & signing keystore (never commit private keys or APKs)
+android/keystore.jks
+android/.gradle/
+android/app/build/
+*.apk
+

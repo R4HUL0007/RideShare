@@ -1,6 +1,6 @@
 {
-  "name": "RideShare — University Ride Sharing",
-  "short_name": "RideShare",
+  "name": "RidexShare — University Ride Sharing",
+  "short_name": "RidexShare",
   "description": "Share and find rides with verified members of your university. Live tracking, secure payments, and safety built in.",
   "start_url": "/dashboard",
   "scope": "/",
