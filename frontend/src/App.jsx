@@ -18,31 +18,31 @@ const renderIslandIcon = ({ type }) => {
         case 'success':
             return (
                 <span className="rs-di-orb success" aria-hidden="true">
-                    <LuCircleCheck size={16} />
+                    <LuCircleCheck size={13} />
                 </span>
             );
         case 'error':
             return (
                 <span className="rs-di-orb error" aria-hidden="true">
-                    <LuShieldAlert size={16} />
+                    <LuShieldAlert size={13} />
                 </span>
             );
         case 'warning':
             return (
                 <span className="rs-di-orb warning" aria-hidden="true">
-                    <LuTriangleAlert size={16} />
+                    <LuTriangleAlert size={13} />
                 </span>
             );
         case 'info':
             return (
                 <span className="rs-di-orb info" aria-hidden="true">
-                    <LuSparkles size={15} />
+                    <LuSparkles size={13} />
                 </span>
             );
         default:
             return (
                 <span className="rs-di-orb default" aria-hidden="true">
-                    <LuBell size={15} />
+                    <LuBell size={13} />
                 </span>
             );
     }
@@ -74,11 +74,12 @@ function App() {
             </ErrorBoundary>
             <ToastContainer
                 position="top-center"
-                autoClose={3400}
+                autoClose={2200}
                 theme="dark"
                 newestOnTop
                 closeOnClick
                 pauseOnHover
+                pauseOnFocusLoss={false}
                 draggable={false}
                 closeButton={false}
                 className="rs-di-container"
