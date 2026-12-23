@@ -1423,7 +1423,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .lp-orb, .lp-auth-beam::before, .lp-streak, .lp-radar-ring,
-    .lp-float-card, .lp-shimmer-headline, .lp-marquee-track, .lp-steps-beam::after {
+    .lp-float-card, .lp-shimmer-headline, .lp-marquee-track, .lp-steps-beam::after,
+    .gr-map-car, .gr-pickup-pulse, .gr-route-dash {
         animation: none !important;
     }
     .lp-reveal {
@@ -1432,4 +1433,881 @@
         filter: none !important;
     }
     .lp-3d-rig { transform: none !important; }
+}
+
+/* ============================================================================
+   GORIDE-INSPIRED FULL-BLEED INTERACTIVE CITY MAP + PHONE WINDOW HERO
+   Adapted to RidexShare's Dark Obsidian + Emerald/Indigo Hallmark Theme
+   ============================================================================ */
+
+.gr-hero-stage {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: #09090b;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Full-bleed angled vector city map */
+.gr-map-backdrop {
+    position: absolute;
+    inset: -10%;
+    z-index: 1;
+    transform: rotate(-8deg) scale(1.06);
+    transform-origin: center center;
+}
+
+.gr-city-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+}
+.gr-city-svg.in-bg {
+    cursor: crosshair;
+}
+.gr-city-svg.in-phone {
+    cursor: pointer;
+}
+
+/* Radial readability vignette so left editorial headline pops crisp over streets */
+.gr-map-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(55% 60% at 24% 52%, rgba(9, 9, 11, 0.84) 0%, rgba(9, 9, 11, 0.42) 58%, transparent 100%),
+        linear-gradient(180deg, rgba(9, 9, 11, 0.65) 0%, transparent 18%, transparent 84%, rgba(9, 9, 11, 0.88) 100%);
+}
+
+/* Live moving top-down cars cruising along the street avenues */
+.car-h1 { animation: gr-drive-h1 18s linear infinite; }
+.car-h2 { animation: gr-drive-h2 22s linear infinite; }
+.car-h3 { animation: gr-drive-h3 16s linear infinite; }
+.car-v1 { animation: gr-drive-v1 19s linear infinite; }
+.car-v2 { animation: gr-drive-v2 24s linear infinite; }
+.car-v3 { animation: gr-drive-v3 15s linear infinite; }
+
+@keyframes gr-drive-h1 {
+    from { transform: translate(120px, 370px) rotate(0deg); }
+    to   { transform: translate(1520px, 370px) rotate(0deg); }
+}
+@keyframes gr-drive-h2 {
+    from { transform: translate(1520px, 630px) rotate(180deg); }
+    to   { transform: translate(120px, 630px) rotate(180deg); }
+}
+@keyframes gr-drive-h3 {
+    from { transform: translate(220px, 500px) rotate(0deg); }
+    to   { transform: translate(1480px, 500px) rotate(0deg); }
+}
+@keyframes gr-drive-v1 {
+    from { transform: translate(890px, 940px) rotate(-90deg); }
+    to   { transform: translate(890px, 60px) rotate(-90deg); }
+}
+@keyframes gr-drive-v2 {
+    from { transform: translate(1190px, 60px) rotate(90deg); }
+    to   { transform: translate(1190px, 940px) rotate(90deg); }
+}
+@keyframes gr-drive-v3 {
+    from { transform: translate(1040px, 900px) rotate(-90deg); }
+    to   { transform: translate(1040px, 90px) rotate(-90deg); }
+}
+
+.gr-pickup-pulse {
+    animation: gr-pin-pulse 2.4s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+@keyframes gr-pin-pulse {
+    0%   { transform: scale(0.45); opacity: 0.9; }
+    100% { transform: scale(1.7); opacity: 0; }
+}
+
+.gr-route-dash {
+    animation: gr-dash-flow 1.2s linear infinite;
+}
+@keyframes gr-dash-flow {
+    to { stroke-dashoffset: -38; }
+}
+
+.gr-dropoff-pin {
+    animation: gr-pin-drop 0.34s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+@keyframes gr-pin-drop {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; }
+}
+
+/* ---------------- Floating Obsidian Glass Pill Navbar ---------------- */
+.gr-pill-nav-wrap {
+    position: relative;
+    z-index: 15;
+    padding: 1.1rem clamp(1rem, 4vw, 2.5rem) 0;
+    pointer-events: none;
+}
+
+.gr-pill-nav {
+    pointer-events: auto;
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.55rem 0.5rem 1rem;
+    border-radius: 1.05rem;
+    background: rgba(17, 17, 21, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+.gr-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: #fafafa;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+}
+.gr-brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 0.55rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+}
+.gr-brand-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.gr-nav-center {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+.gr-nav-center a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #a1a1aa;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 500;
+    transition: color 0.16s ease;
+}
+.gr-nav-center a:hover { color: #fafafa; }
+.gr-nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+}
+
+.gr-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.gr-login-btn {
+    background: transparent;
+    border: none;
+    color: #d4d4d8;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.45rem 0.65rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s ease;
+}
+.gr-login-btn:hover { color: #ffffff; }
+
+/* Signature GoRide Split CTA Button (Obsidian/Light pill + Emerald square arrow tile) */
+.gr-split-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.42rem 0.42rem 0.42rem 1.15rem;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #fafafa;
+    color: #09090b;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.7);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+.gr-split-cta:hover {
+    transform: translateY(-2px);
+    background: #ffffff;
+}
+.gr-split-cta.sm {
+    padding: 0.32rem 0.32rem 0.32rem 0.9rem;
+    font-size: 0.81rem;
+    border-radius: 0.72rem;
+    gap: 0.55rem;
+}
+.gr-split-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 0.58rem;
+    background: #34d399;
+    color: #052e16;
+    transition: transform 0.18s ease;
+}
+.gr-split-cta.sm .gr-split-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 0.48rem;
+}
+.gr-split-cta:hover .gr-split-icon {
+    transform: translate(1px, -1px);
+}
+
+/* ---------------- Hero Foreground Grid ---------------- */
+.gr-hero-grid {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.2rem, 4vw, 2rem) clamp(2rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    /* Let clicks on open map space pass right through to the interactive SVG map! */
+    pointer-events: none;
+}
+
+.gr-hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 540px;
+}
+
+.gr-live-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.32rem 0.85rem 0.32rem 0.35rem;
+    border-radius: 999px;
+    background: rgba(17, 17, 21, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    margin-bottom: 1.3rem;
+}
+.gr-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #09090b;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+.gr-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+}
+.gr-live-text {
+    font-size: 0.78rem;
+    color: #a1a1aa;
+}
+.gr-live-text strong {
+    color: #fafafa;
+    font-weight: 700;
+}
+
+.gr-display-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-size: clamp(2.7rem, 5.6vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+    color: #fafafa;
+    margin: 0 0 1.2rem;
+}
+.gr-display-title span {
+    background: linear-gradient(125deg, #34d399 0%, #6ee7b7 45%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.gr-hero-lead {
+    font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+    line-height: 1.6;
+    color: #a1a1aa;
+    margin: 0 0 1.75rem;
+    max-width: 44ch;
+}
+
+.gr-hero-actions {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+.gr-secondary-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.78rem 1.25rem;
+    border-radius: 0.85rem;
+    background: rgba(20, 20, 25, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fafafa;
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.gr-secondary-cta:hover {
+    background: rgba(30, 30, 38, 0.92);
+    border-color: rgba(255, 255, 255, 0.26);
+    transform: translateY(-2px);
+}
+
+/* Social proof strip */
+.gr-social-proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+.gr-avatar-stack {
+    display: flex;
+    align-items: center;
+}
+.gr-avatar-stack span {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #09090b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #fafafa;
+    margin-left: -8px;
+}
+.gr-avatar-stack span:first-child { margin-left: 0; }
+
+.gr-rating-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+.gr-stars {
+    font-size: 0.8rem;
+    color: #34d399;
+    letter-spacing: 0.04em;
+}
+.gr-stars strong {
+    color: #fafafa;
+    margin-left: 0.25rem;
+}
+.gr-rating-block > span,
+.gr-pickup-stat > span {
+    font-size: 0.72rem;
+    color: #71717a;
+}
+.gr-proof-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.12);
+}
+.gr-pickup-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+.gr-pickup-stat strong {
+    font-size: 0.84rem;
+    color: #fafafa;
+}
+
+/* ---------------- Interactive iPhone Window Onto the Map ---------------- */
+.gr-phone-col {
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+}
+
+.gr-phone-bezel {
+    width: 324px;
+    padding: 10px;
+    border-radius: 48px;
+    background: linear-gradient(145deg, #2c2c34 0%, #151519 50%, #23232a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 35px 80px -15px rgba(0, 0, 0, 0.88),
+        0 0 0 1px rgba(0, 0, 0, 0.8),
+        0 1px 0 rgba(255, 255, 255, 0.22) inset;
+    animation: gr-phone-float 6.5s ease-in-out infinite;
+}
+
+@keyframes gr-phone-float {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-7px); }
+}
+
+.gr-phone-screen {
+    position: relative;
+    width: 100%;
+    height: 616px;
+    border-radius: 39px;
+    background: #0b0b0e;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Status bar + Dynamic Island */
+.gr-phone-statusbar {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 6px;
+    background: rgba(14, 14, 18, 0.88);
+    backdrop-filter: blur(10px);
+}
+.gr-phone-time {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fafafa;
+}
+.gr-dynamic-island {
+    width: 78px;
+    height: 22px;
+    border-radius: 999px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.gr-phone-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+}
+.gr-phone-bars i {
+    width: 2.5px;
+    background: #fafafa;
+    border-radius: 1px;
+}
+.gr-phone-bars i:nth-child(1) { height: 5px; }
+.gr-phone-bars i:nth-child(2) { height: 7px; }
+.gr-phone-bars i:nth-child(3) { height: 9px; }
+.gr-phone-bars b {
+    width: 14px;
+    height: 8px;
+    margin-left: 3px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: #34d399;
+}
+
+/* Phone App Bar */
+.gr-phone-appbar {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 8px;
+    background: rgba(14, 14, 18, 0.88);
+    backdrop-filter: blur(10px);
+}
+.gr-phone-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #fafafa;
+}
+.gr-phone-brand img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
+.gr-phone-you {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #6ee7b7;
+}
+
+/* Floating Route Card inside Phone */
+.gr-phone-routecard {
+    position: relative;
+    z-index: 6;
+    margin: 2px 12px 0;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.85rem;
+    background: rgba(20, 20, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.gr-phone-routerow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 26px;
+}
+.gr-pin-emerald { color: #34d399; flex-shrink: 0; }
+.gr-pin-violet  { color: #a5b4fc; flex-shrink: 0; }
+.gr-pin-muted   { color: #71717a; flex-shrink: 0; }
+
+.gr-phone-routetext {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+.gr-phone-routetext small {
+    font-size: 0.62rem;
+    color: #71717a;
+}
+.gr-phone-routetext strong {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fafafa;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.gr-phone-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.07);
+}
+.gr-phone-tap-hint {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    font-size: 0.74rem;
+    color: #a1a1aa;
+    cursor: pointer;
+    font-family: inherit;
+}
+.gr-phone-tap-hint:hover { color: #fafafa; }
+
+.gr-phone-clear {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #a1a1aa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.gr-phone-clear:hover { color: #fafafa; background: rgba(255, 255, 255, 0.16); }
+
+/* Live Map Viewport inside Phone */
+.gr-phone-mapwindow {
+    position: relative;
+    flex: 1;
+    min-height: 185px;
+    margin-top: -12px;
+    overflow: hidden;
+}
+
+/* Bottom Sheet inside Phone */
+.gr-phone-sheet {
+    position: relative;
+    z-index: 6;
+    padding: 0.8rem 0.85rem 0.9rem;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: linear-gradient(180deg, #16161c 0%, #111115 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.gr-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+}
+.gr-sheet-head strong { color: #fafafa; font-weight: 700; }
+.gr-sheet-head span   { color: #71717a; font-size: 0.68rem; }
+
+.gr-tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.42rem;
+}
+.gr-tier-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.14rem;
+    padding: 0.5rem 0.3rem;
+    border-radius: 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: #a1a1aa;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.gr-tier-card.selected {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.1);
+    color: #fafafa;
+}
+.gr-tier-price {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fafafa;
+    font-variant-numeric: tabular-nums;
+}
+.gr-tier-name {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+.gr-tier-eta {
+    font-size: 0.62rem;
+    color: #71717a;
+}
+
+.gr-pay-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.3rem 0.1rem;
+    background: none;
+    border: none;
+    color: #a1a1aa;
+    font-size: 0.68rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+.gr-pay-row span:nth-child(2) { flex: 1; text-align: left; }
+.gr-upi-pill {
+    padding: 0.12rem 0.42rem;
+    border-radius: 0.32rem;
+    background: #fafafa;
+    color: #09090b;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+/* Press-and-Hold Booking Button */
+.gr-hold-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: #fafafa;
+    color: #09090b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: transform 0.12s ease;
+}
+.gr-hold-btn:active { transform: scale(0.985); }
+.gr-hold-btn.matched {
+    background: #34d399;
+    color: #052e16;
+}
+.gr-hold-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #34d399, #6ee7b7);
+    z-index: 1;
+    pointer-events: none;
+}
+.gr-hold-label {
+    position: relative;
+    z-index: 2;
+}
+
+/* Matched Demo Confirmation inside Phone */
+.gr-phone-matched {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    animation: gr-pin-drop 0.25s ease-out both;
+}
+.gr-matched-top {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 0.7rem;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+}
+.gr-matched-check {
+    color: #34d399;
+    display: inline-flex;
+}
+.gr-matched-top strong {
+    display: block;
+    font-size: 0.75rem;
+    color: #fafafa;
+}
+.gr-matched-top span {
+    display: block;
+    font-size: 0.65rem;
+    color: #a1a1aa;
+}
+.gr-reset-demo {
+    background: none;
+    border: none;
+    color: #71717a;
+    font-size: 0.68rem;
+    cursor: pointer;
+    padding: 0.1rem;
+    font-family: inherit;
+}
+.gr-reset-demo:hover { color: #d4d4d8; }
+
+/* ---------------- Obsidian Glass Auth Modal ---------------- */
+.gr-auth-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: gr-fade-in 0.2s ease-out both;
+}
+@keyframes gr-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.form-container.gr-auth-modal {
+    margin: 0 !important;
+    width: 100%;
+    max-width: 26.5rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1.35rem 1.4rem !important;
+    border-radius: 1.25rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    animation: gr-modal-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes gr-modal-pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gr-auth-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.gr-auth-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+/* ---------------- Responsive Hero Adaptation ---------------- */
+@media (max-width: 960px) {
+    .gr-nav-center { display: none; }
+    .gr-hero-grid {
+        grid-template-columns: 1fr;
+        text-align: left;
+        gap: 2.2rem;
+    }
+    .gr-phone-bezel {
+        width: min(320px, 92vw);
+    }
+}
+
+@media (max-width: 600px) {
+    .gr-pill-nav-wrap { padding: 0.75rem 0.75rem 0; }
+    .gr-display-title { font-size: 2.45rem; }
+    .gr-proof-divider { display: none; }
+    .form-container.gr-auth-modal {
+        min-height: auto !important;
+        max-height: 92dvh;
+    }
 }
