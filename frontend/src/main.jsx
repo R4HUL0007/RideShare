@@ -6,6 +6,7 @@ import { GOOGLE_CLIENT_ID } from './utils/constants';
 import { registerServiceWorker, initInstallPrompt } from './utils/pwa';
 import { initFaro } from './utils/faro';
 import './styles/index.css';
+import './styles/hallmark.css';
 
 // Grafana Faro — frontend error/observability (prod-only, guarded internally).
 initFaro();

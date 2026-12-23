@@ -1044,7 +1044,7 @@ const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
                     <p className="fr-empty-title">No rides found</p>
                     <p className="fr-empty-sub">No rides match this route yet. Request a ride and we'll alert nearby drivers to create one for you.</p>
                     <div className="fr-empty-actions">
-                        <button className="fr-req-cta" onClick={goRequestRide}>🚗 Request a Ride</button>
+                        <button className="fr-req-cta" onClick={goRequestRide}>Request a Personal Ride →</button>
                     </div>
                     <div className="fr-empty-actions" style={{ marginTop: "0.5rem" }}>
                         <button className="fr-btn ghost" onClick={clearFilters}>Clear Filters</button>
@@ -1208,7 +1208,7 @@ const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
                                     {avail.count} ride{avail.count !== 1 ? "s" : ""} available on this route
                                 </>
                             ) : (
-                                <>🚗 No rides on this route yet</>
+                                <>No shared rides on this route yet</>
                             )}
                         </span>
                         {avail.updatedAt && <span className="fr-avail-time">Updated {relAvail(avail.updatedAt)}</span>}

@@ -7,6 +7,7 @@ import { getMyImpact } from "../services/sustainabilityService";
 import { logoutUser } from "../services/authService";
 import { clearAuthTokens, clearAppCaches } from "../utils/authToken";
 import Recommendations from "./Recommendations";
+import TiltCard from "./TiltCard";
 import { API_BASE_URL } from "../utils/constants";
 import carImg from "../assets/images/Car.png";
 import "../styles/dashboardHome.css";
@@ -316,19 +317,23 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 </button>
                             </div>
                         </div>
-                        <div className="dh-hero-scene" aria-hidden="true">
-                            <div className="dh-hero-road2" />
-                            <img className="dh-hero-carimg" src={carImg} alt="" />
+                        <div className="dh-hero-scene rs-3d-stage" aria-hidden="true">
+                            <span className="rs-3d-chip top"><span className="rs-3d-chip-dot" /> Campus Hub</span>
+                            <div className="rs-3d-grid" />
+                            <div className="rs-3d-glow" />
+                            <img className="rs-3d-car" src={carImg} alt="" />
+                            <span className="rs-3d-chip bottom">Live Route Match</span>
                         </div>
                     </section>
 
-                    {/* ---------- Core Flows (3-card primary stage) ---------- */}
+                    {/* ---------- Core Flows (3-card primary stage with 3D tilt) ---------- */}
                     <section className="dh-section">
                         <div className="dh-section-head">
                             <h2 className="dh-section-title">How would you like to travel?</h2>
                         </div>
                         <div className="dh-core-grid">
-                            <button
+                            <TiltCard
+                                as="button"
                                 type="button"
                                 className="dh-core-card primary dh-rise"
                                 onClick={() => onNavigate("findRides")}
@@ -344,9 +349,10 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 <span className="dh-core-foot">
                                     Search rides <Svg size={14}>{I.arrow}</Svg>
                                 </span>
-                            </button>
+                            </TiltCard>
 
-                            <button
+                            <TiltCard
+                                as="button"
                                 type="button"
                                 className="dh-core-card dh-rise"
                                 style={{ animationDelay: "50ms" }}
@@ -363,9 +369,10 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 <span className="dh-core-foot">
                                     Create a ride <Svg size={14}>{I.arrow}</Svg>
                                 </span>
-                            </button>
+                            </TiltCard>
 
-                            <button
+                            <TiltCard
+                                as="button"
                                 type="button"
                                 className="dh-core-card dh-rise"
                                 style={{ animationDelay: "100ms" }}
@@ -382,7 +389,7 @@ const DashboardHome = ({ user, onNavigate, onOpenSidebar }) => {
                                 <span className="dh-core-foot">
                                     Request now <Svg size={14}>{I.arrow}</Svg>
                                 </span>
-                            </button>
+                            </TiltCard>
                         </div>
                     </section>
 
