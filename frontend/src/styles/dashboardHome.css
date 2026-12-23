@@ -174,14 +174,65 @@
 .dh-hero-left { position: relative; z-index: 3; }
 
 .dh-eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--dh-muted);
+  color: var(--dh-text-2);
   margin-bottom: 0.55rem;
 }
+
+/* Live interactive "Where to?" command bar inside the hero */
+.dh-cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.05rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(9, 9, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 430px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.dh-cmd-bar:focus-within {
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+.dh-cmd-icon { color: var(--dh-muted); flex-shrink: 0; }
+.dh-cmd-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--dh-text);
+  font-size: 0.88rem;
+  font-family: inherit;
+  outline: none;
+}
+.dh-cmd-input::placeholder { color: var(--dh-muted); }
+.dh-cmd-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.52rem 0.9rem;
+  border-radius: 0.55rem;
+  border: none;
+  background: #fafafa;
+  color: #09090b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.dh-cmd-go:hover { background: #e4e4e7; transform: translateY(-1px); }
 
 .dh-hero-title {
   font-size: clamp(1.5rem, 3.2vw, 2.1rem);

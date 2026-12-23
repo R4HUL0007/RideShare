@@ -315,6 +315,14 @@ html, body {
   display: none !important;
 }
 
+/* Remove filler marketing blocks & let primary content breathe full-width */
+.payh-layout {
+  grid-template-columns: 1fr !important;
+}
+.vf-benefits, .su-impact-strip, .sf-help {
+  display: none !important;
+}
+
 /* Style empty-state icons cleanly */
 .payh-empty-art {
   display: inline-flex !important;

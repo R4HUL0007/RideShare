@@ -702,10 +702,17 @@ const groupRidesByDay = (list) => {
 };
 
 const FindRidesInner = ({ onOpenSidebar, onNavigate, user }) => {
-    const [filters, setFilters] = useState({
-        source: "", sourceCoords: null,
-        destination: "", destinationCoords: null,
-        date: "", seats: "", vehicleType: "Any", gender: "Any",
+    const [filters, setFilters] = useState(() => {
+        let initialDest = "";
+        try {
+            initialDest = sessionStorage.getItem("rs_quick_dest") || "";
+            if (initialDest) sessionStorage.removeItem("rs_quick_dest");
+        } catch { /* ignore */ }
+        return {
+            source: "", sourceCoords: null,
+            destination: initialDest, destinationCoords: null,
+            date: "", seats: "", vehicleType: "Any", gender: "Any",
+        };
     });
     const [rides, setRides] = useState([]);
     const [loading, setLoading] = useState(false);
