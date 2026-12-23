@@ -1,4 +1,13 @@
+import {
+    LuCar,
+    LuSearch,
+    LuZap,
+    LuMapPin,
+    LuShieldCheck,
+    LuCreditCard,
+} from 'react-icons/lu';
 import PublicLayout from '../components/public/PublicLayout';
+import TiltCard from '../components/TiltCard';
 
 // Public "About" page — explains what RidexShare is and the goal behind it.
 // Reachable at /about whether the visitor is logged in or not.
@@ -26,36 +35,36 @@ const About = () => (
         <div className="pub-section">
             <h2>What you can do</h2>
             <div className="pub-cards">
-                <div className="pub-card">
-                    <div className="pub-card-icon">🚗</div>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuCar size={19} /></div>
                     <h3>Offer a ride</h3>
                     <p>Drivers post trips with seats, route and price. Passengers book the seats that fit their journey.</p>
-                </div>
-                <div className="pub-card">
-                    <div className="pub-card-icon">🔎</div>
+                </TiltCard>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuSearch size={19} /></div>
                     <h3>Find a ride</h3>
                     <p>Search rides along your route, filter by time and preferences, and book in a couple of taps.</p>
-                </div>
-                <div className="pub-card">
-                    <div className="pub-card-icon">📍</div>
+                </TiltCard>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuZap size={19} /></div>
                     <h3>Request a ride</h3>
-                    <p>No matching ride? Post a request and nearby drivers can accept and pick you up.</p>
-                </div>
-                <div className="pub-card">
-                    <div className="pub-card-icon">🛰️</div>
+                    <p>No matching ride? Post a personal request and nearby verified drivers can pick you up.</p>
+                </TiltCard>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuMapPin size={19} /></div>
                     <h3>Track live</h3>
-                    <p>Follow your trip in real time with live location, ETA and route on the map.</p>
-                </div>
-                <div className="pub-card">
-                    <div className="pub-card-icon">🛡️</div>
+                    <p>Follow your trip in real time with live location, ETA and shareable trip links.</p>
+                </TiltCard>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuShieldCheck size={19} /></div>
                     <h3>Stay safe</h3>
-                    <p>Verified university members only, boarding codes, contact masking, and one-tap SOS.</p>
-                </div>
-                <div className="pub-card">
-                    <div className="pub-card-icon">💳</div>
+                    <p>Verified university members only, boarding OTP codes, contact masking, and one-tap SOS.</p>
+                </TiltCard>
+                <TiltCard className="pub-card">
+                    <div className="pub-card-icon"><LuCreditCard size={19} /></div>
                     <h3>Pay securely</h3>
-                    <p>Fares are handled through secure payments so both riders and drivers are protected.</p>
-                </div>
+                    <p>Fares are handled through escrow-protected UPI or cash after trip completion.</p>
+                </TiltCard>
             </div>
         </div>
 

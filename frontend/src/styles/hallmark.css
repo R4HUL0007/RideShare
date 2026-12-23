@@ -332,13 +332,22 @@ html, body {
   margin-bottom: 0.4rem;
 }
 
-/* Landing page 3D Tilt cards polish */
+/* Landing & About page 3D Tilt cards + square icon well fix */
 .landing-step.rs-tilt, .pub-card.rs-tilt {
   background: var(--rs-surface) !important;
   border: 1px solid var(--rs-border) !important;
 }
 .landing-step.rs-tilt:hover, .pub-card.rs-tilt:hover {
   border-color: var(--rs-border-strong) !important;
+}
+.pub-card .pub-card-icon, .pub-card-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  margin-bottom: 0.85rem !important;
+  flex-shrink: 0 !important;
 }
 
 /* Crisp unified primary buttons across pages */

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { LuCircleCheck } from "react-icons/lu";
 import PublicLayout from "../components/public/PublicLayout";
 import { submitFeedback } from "../services/feedbackService";
 
@@ -43,7 +44,7 @@ const Feedback = () => {
             {sent ? (
                 <div className="pub-section">
                     <div className="fb-success">
-                        <span className="fb-success-icon">✅</span>
+                        <span className="fb-success-icon"><LuCircleCheck size={22} color="#34d399" /></span>
                         <div>
                             <h3>Feedback sent</h3>
                             <p>Thanks for helping make RidexShare better. We appreciate it.</p>
