@@ -18,32 +18,29 @@ import {
 } from "../services/paymentService";
 import { StatusBadge, EscrowBadge } from "./payments/PaymentDialogs";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import "../styles/payments.css";
 
 const ReceiptModal = lazy(() => import("./payments/ReceiptModal"));
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
 
-/* ---------------- stat card (with sparkline) ---------------- */
+/* ---------------- stat card (3D TiltCard, clean Lucide icon) ---------------- */
 const StatCard = ({ icon, value, label, sub, accent }) => (
-    <div className={`payh-stat accent-${accent}`}>
+    <TiltCard className={`payh-stat accent-${accent}`} maxTilt={4}>
         <div className="payh-stat-head">
             <span className="payh-stat-icon">{icon}</span>
             <span className="payh-stat-label">{label}</span>
-            <svg className="payh-stat-spark" viewBox="0 0 64 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M1 18 L10 12 L18 16 L27 7 L36 13 L45 5 L54 10 L63 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
         </div>
         <div className="payh-stat-value">{value}</div>
         {sub ? <div className="payh-stat-sub">{sub}</div> : null}
-    </div>
+    </TiltCard>
 );
 
 const SORT_OPTIONS = [
     { value: "latest", label: "Latest first" },
     { value: "amount", label: "Highest amount" },
 ];
-const SCOPE_OPTIONS = [{ value: "month", label: "This Month" }, { value: "all", label: "All time" }];
 
 const Earnings = ({ onOpenSidebar, onNavigate }) => {
     const [summary, setSummary] = useState(null);
@@ -52,7 +49,6 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
     const [withdrawals, setWithdrawals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [sortBy, setSortBy] = useState("latest");
-    const [overviewScope, setOverviewScope] = useState("month");
     const [receiptId, setReceiptId] = useState(null);
     const [upiInput, setUpiInput] = useState("");
     const [savingUpi, setSavingUpi] = useState(false);
@@ -91,28 +87,6 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
     };
 
     const s = summary || {};
-
-    // Earnings Overview (rail). Available + escrow are live balances (snapshot);
-    // released + total can be scoped to this month from the payments list.
-    const overview = useMemo(() => {
-        const sm = summary || {};
-        if (overviewScope === "all") {
-            return { available: sm.available || 0, escrowPending: sm.escrowPending || 0, released: sm.released || 0, total: sm.total || 0 };
-        }
-        const now = new Date();
-        const monthPays = payments.filter((p) => {
-            const d = new Date(p.paidAt || p.createdAt);
-            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-        });
-        const total = monthPays.reduce((x, p) => x + (p.driverEarnings || 0), 0);
-        const released = monthPays.filter((p) => p.escrowStatus === "released").reduce((x, p) => x + (p.driverEarnings || 0), 0);
-        return { available: sm.available || 0, escrowPending: sm.escrowPending || 0, released, total };
-    }, [summary, payments, overviewScope]);
-
-    const recent = useMemo(
-        () => [...payments].sort((a, b) => new Date(b.paidAt || b.createdAt) - new Date(a.paidAt || a.createdAt)).slice(0, 3),
-        [payments]
-    );
 
     const saveUpi = async () => {
         setSavingUpi(true);

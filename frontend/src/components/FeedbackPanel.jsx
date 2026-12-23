@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { LuMenu, LuMessageCircle, LuCircleCheck } from "react-icons/lu";
 import { submitFeedback } from "../services/feedbackService";
 import "../styles/feedbackPanel.css";
 
-// In-app feedback / suggestion panel (rendered as a dashboard tab). Reuses the
-// same backend endpoint as the public /feedback page; the destination inbox is
-// resolved server-side and never exposed to the client. Name/email are
-// pre-filled from the logged-in user for convenience (still editable).
-const FeedbackPanel = ({ user, onOpenSidebar }) => {
+// In-app feedback / suggestion panel (rendered as a dashboard tab or embedded in Support).
+const FeedbackPanel = ({ user, onOpenSidebar, embedded = false }) => {
     const [form, setForm] = useState({
         name: user?.name || "",
         email: user?.email || "",
@@ -39,27 +37,29 @@ const FeedbackPanel = ({ user, onOpenSidebar }) => {
     };
 
     return (
-        <div className="fbp-root">
-            <div className="fbp-topbar">
-                {onOpenSidebar && (
-                    <button className="fbp-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
-                    </button>
-                )}
-                <span className="fbp-title-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-                </span>
-                <div className="fbp-heading">
-                    <h1 className="fbp-title">Send Feedback</h1>
-                    <p className="fbp-subtitle">Suggestions, bugs, or thoughts — it goes straight to the RidexShare team.</p>
+        <div className={embedded ? "fbp-embedded" : "fbp-root"}>
+            {!embedded && (
+                <div className="fbp-topbar">
+                    {onOpenSidebar && (
+                        <button className="fbp-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
+                            <LuMenu size={20} />
+                        </button>
+                    )}
+                    <span className="fbp-title-icon" aria-hidden="true">
+                        <LuMessageCircle size={20} />
+                    </span>
+                    <div className="fbp-heading">
+                        <h1 className="fbp-title">Send Feedback</h1>
+                        <p className="fbp-subtitle">Suggestions, bugs, or thoughts — straight to the RidexShare team.</p>
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className="fbp-body">
                 {sent ? (
                     <div className="fbp-card fbp-success">
                         <span className="fbp-success-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11.5 14.5 16 9.5" /></svg>
+                            <LuCircleCheck size={22} color="#34d399" />
                         </span>
                         <div>
                             <h3>Feedback sent</h3>

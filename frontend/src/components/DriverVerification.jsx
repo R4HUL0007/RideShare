@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { LuCar, LuFileText, LuCircleCheck, LuClock } from "react-icons/lu";
+import {
+    LuCar,
+    LuFileText,
+    LuMenu,
+    LuShieldCheck,
+    LuUpload,
+    LuSearch,
+    LuCheck,
+    LuCircleAlert,
+    LuArrowRight,
+} from "react-icons/lu";
 import { getMyVerification, submitVerification } from "../services/verificationService";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../utils/constants";
@@ -142,10 +152,10 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                 {PROCESS.map(([title, desc], i) => (
                     <div key={i} className={`vf-step${i <= activeStep ? " done" : ""}`}>
                         <span className="vf-step-icon">
-                            {i === 0 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18v-6M9 15l3-3 3 3" /></svg>
-                                : i === 1 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                                    : i === 2 ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
-                                        : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
+                            {i === 0 ? <LuUpload size={18} />
+                                : i === 1 ? <LuSearch size={18} />
+                                    : i === 2 ? <LuShieldCheck size={18} />
+                                        : <LuCheck size={18} />}
                         </span>
                         <span className="vf-step-no">Step {i + 1}</span>
                         <span className="vf-step-title">{title}</span>
@@ -162,15 +172,15 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
             <div className="vf-topbar">
                 {onOpenSidebar && (
                     <button type="button" className="vf-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                        <LuMenu size={20} />
                     </button>
                 )}
                 <span className="vf-title-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
+                    <LuShieldCheck size={20} />
                 </span>
                 <div className="vf-heading">
                     <h1 className="vf-title">Driver Verification</h1>
-                    <p className="vf-subtitle">Complete verification to start offering rides and build trust with riders.</p>
+                    <p className="vf-subtitle">Upload DL &amp; RC to unlock offering rides</p>
                 </div>
             </div>
 
@@ -178,7 +188,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                 {/* Status banner */}
                 <div className="vf-banner">
                     <span className="vf-banner-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                        <LuFileText size={20} />
                     </span>
                     <div className="vf-banner-text">
                         <strong>{banner.title}</strong>
@@ -193,18 +203,12 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                         <div className="vf-dl-card">
                             <div className="vf-dl-info">
                                 <div className="vf-dl-head">
-                                    <span className="vf-dl-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg></span>
+                                    <span className="vf-dl-icon"><LuFileText size={20} /></span>
                                     <div>
                                         <h3 className="vf-dl-title">Driving License</h3>
-                                        <p className="vf-dl-desc">Upload a clear image of your valid driving license</p>
+                                        <p className="vf-dl-desc">Valid, readable DL · JPG, PNG, or PDF up to 5 MB</p>
                                     </div>
                                 </div>
-                                <p className="vf-req-head">Requirements</p>
-                                <ul className="vf-req">
-                                    {["Valid and non-expired license", "All corners must be visible", "Information must be clearly readable", "Accepted formats: JPG, PNG, PDF", "Maximum file size: 5MB"].map((r) => (
-                                        <li key={r}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="9 12 11 14 15 10" /></svg>{r}</li>
-                                    ))}
-                                </ul>
                             </div>
 
                             <div className="vf-dl-upload">
@@ -225,13 +229,13 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                             onDragLeave={() => setDlDrag(false)}
                                             onDrop={(e) => { e.preventDefault(); setDlDrag(false); processDlFile(e.dataTransfer.files?.[0]); }}
                                         >
-                                            <span className="vf-dropzone-icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg></span>
-                                            <span className="vf-dropzone-title">Click to upload or drag and drop</span>
-                                            <span className="vf-dropzone-sub">JPG, PNG, PDF • Max 5MB</span>
+                                            <span className="vf-dropzone-icon"><LuUpload size={28} /></span>
+                                            <span className="vf-dropzone-title">Click to upload or drag &amp; drop</span>
+                                            <span className="vf-dropzone-sub">JPG, PNG, PDF · Max 5 MB</span>
                                             <input type="file" accept="image/*,.pdf" onChange={handleDlUpload} className="vf-file-input" />
                                         </label>
                                         <label className="vf-choose-btn">
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                                            <LuFileText size={14} />
                                             Choose File
                                             <input type="file" accept="image/*,.pdf" onChange={handleDlUpload} className="vf-file-input" />
                                         </label>
@@ -243,10 +247,10 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                         {/* Vehicle documents OR add-vehicle notice */}
                         {noVehicles ? (
                             <div className="vf-notice">
-                                <span className="vf-notice-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg></span>
-                                <span className="vf-notice-text">You need to add a vehicle first before submitting verification.</span>
+                                <span className="vf-notice-icon"><LuCircleAlert size={18} /></span>
+                                <span className="vf-notice-text">Add a vehicle first before submitting verification.</span>
                                 <button type="button" className="vf-notice-btn" onClick={() => onNavigate?.("myVehicle")}>
-                                    Go to My Vehicles <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+                                    Go to My Vehicle <LuArrowRight size={14} />
                                 </button>
                             </div>
                         ) : (

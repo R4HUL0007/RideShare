@@ -23,6 +23,7 @@ import {
     LuHouse,
     LuMenu,
     LuArrowLeft,
+    LuChevronDown,
 } from "react-icons/lu";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL } from "../utils/constants";
@@ -135,6 +136,17 @@ const AdminPanel = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [notifCount, setNotifCount] = useState(0);
     const [badges, setBadges] = useState({});
+    const [collapsed, setCollapsed] = useState({ FINANCE: true, "TRUST & SYSTEM": true });
+
+    const toggleGroup = (title) =>
+        setCollapsed((c) => ({ ...c, [title]: !c[title] }));
+
+    useEffect(() => {
+        const owner = SECTION_GROUPS.find((g) => g.items.some((i) => i.key === activeSection));
+        if (owner) {
+            setCollapsed((c) => (c[owner.title] ? { ...c, [owner.title]: false } : c));
+        }
+    }, [activeSection]);
 
     useEffect(() => {
         let active = true;
@@ -220,29 +232,57 @@ const AdminPanel = () => {
                     </span>
                 </div>
                 <nav className="adm-nav">
-                    {SECTION_GROUPS.map((group) => (
-                        <div key={group.title} style={{ marginBottom: "0.65rem" }}>
-                            <div style={{ fontSize: "0.64rem", fontWeight: 700, letterSpacing: "0.08em", color: "#71717a", padding: "0.35rem 0.7rem 0.25rem" }}>
-                                {group.title}
-                            </div>
-                            {group.items.map((s) => (
+                    {SECTION_GROUPS.map((group) => {
+                        const isOpen = !collapsed[group.title];
+                        return (
+                            <div key={group.title} style={{ marginBottom: "0.45rem" }}>
                                 <button
-                                    key={s.key}
-                                    className={`adm-nav-item ${activeSection === s.key ? "active" : ""}`}
-                                    onClick={() => goTo(s.key)}
+                                    type="button"
+                                    onClick={() => toggleGroup(group.title)}
+                                    style={{
+                                        width: "100%",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "space-between",
+                                        background: "transparent",
+                                        border: 0,
+                                        fontSize: "0.64rem",
+                                        fontWeight: 700,
+                                        letterSpacing: "0.08em",
+                                        color: "#71717a",
+                                        padding: "0.38rem 0.7rem 0.28rem",
+                                        cursor: "pointer",
+                                    }}
                                 >
-                                    <span style={{ display: "inline-flex", opacity: activeSection === s.key ? 1 : 0.75 }}>{s.icon}</span>
-                                    {s.label}
-                                    {s.key === "notifications" && notifCount > 0 && (
-                                        <span className="adm-badge-count">{notifCount}</span>
-                                    )}
-                                    {s.key !== "notifications" && badges[s.key] > 0 && (
-                                        <span className="adm-badge-count">{badges[s.key] > 99 ? "99+" : badges[s.key]}</span>
-                                    )}
+                                    <span>{group.title}</span>
+                                    <LuChevronDown
+                                        size={13}
+                                        style={{
+                                            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                                            transition: "transform 0.18s ease",
+                                            opacity: 0.75,
+                                        }}
+                                    />
                                 </button>
-                            ))}
-                        </div>
-                    ))}
+                                {isOpen && group.items.map((s) => (
+                                    <button
+                                        key={s.key}
+                                        className={`adm-nav-item ${activeSection === s.key ? "active" : ""}`}
+                                        onClick={() => goTo(s.key)}
+                                    >
+                                        <span style={{ display: "inline-flex", opacity: activeSection === s.key ? 1 : 0.75 }}>{s.icon}</span>
+                                        {s.label}
+                                        {s.key === "notifications" && notifCount > 0 && (
+                                            <span className="adm-badge-count">{notifCount}</span>
+                                        )}
+                                        {s.key !== "notifications" && badges[s.key] > 0 && (
+                                            <span className="adm-badge-count">{badges[s.key] > 99 ? "99+" : badges[s.key]}</span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        );
+                    })}
                 </nav>
                 <div className="adm-nav-foot">
                     <button className="adm-nav-item" onClick={() => navigate("/dashboard")}>

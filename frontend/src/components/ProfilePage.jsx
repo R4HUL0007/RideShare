@@ -63,9 +63,6 @@ const StatBox = ({ icon, label, value, sub, accent }) => (
     <div className={`pf-stat accent-${accent}`}>
         <div className="pf-stat-head">
             <span className="pf-stat-icon"><Svg size={18}>{icon}</Svg></span>
-            <svg className="pf-stat-spark" viewBox="0 0 60 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M1 18 L9 12 L17 15 L26 7 L35 12 L44 5 L52 9 L59 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
         </div>
         <div className="pf-stat-value">{value}</div>
         <div className="pf-stat-label">{label}</div>

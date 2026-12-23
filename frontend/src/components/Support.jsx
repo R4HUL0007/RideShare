@@ -1,22 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
+import {
+    LuHeadphones,
+    LuPlus,
+    LuSend,
+    LuArrowLeft,
+    LuTrash2,
+    LuMenu,
+    LuMessageCircle,
+} from "react-icons/lu";
 import { getMyTickets, getMyTicket, replyToTicket, submitSupportTicket, deleteMyTicket } from "../services/supportService";
 import { getProfile } from "../services/profileService";
+import FeedbackPanel from "./FeedbackPanel";
 import "../styles/support.css";
 
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 const STATUS_LABEL = { open: "Open", in_progress: "In Progress", closed: "Closed" };
 const STATUS_TONE = { open: "amber", in_progress: "blue", closed: "green" };
 
-const Icon = {
-    headset: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></svg>,
-    plus: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>,
-    send: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>,
-    back: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>,
-    trash: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>,
-};
-
-const Support = ({ onOpenSidebar }) => {
+const Support = ({ onOpenSidebar, initialTab = "tickets", user }) => {
+    const [mode, setMode] = useState(initialTab === "feedback" ? "feedback" : "tickets");
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeId, setActiveId] = useState(null);
@@ -27,6 +30,10 @@ const Support = ({ onOpenSidebar }) => {
     const bodyRef = useRef(null);
     const activeIdRef = useRef(null);
     activeIdRef.current = activeId;
+
+    useEffect(() => {
+        setMode(initialTab === "feedback" ? "feedback" : "tickets");
+    }, [initialTab]);
 
     const loadList = useCallback(async () => {
         try {
@@ -89,20 +96,59 @@ const Support = ({ onOpenSidebar }) => {
 
     return (
         <div className="sup-root">
-            <div className="sup-topbar">
+            <div className="sup-topbar" style={{ flexWrap: "wrap" }}>
                 {onOpenSidebar && (
                     <button className="sup-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                        <LuMenu size={20} />
                     </button>
                 )}
-                <span className="sup-title-icon">{Icon.headset}</span>
+                <span className="sup-title-icon">
+                    {mode === "feedback" ? <LuMessageCircle size={20} /> : <LuHeadphones size={20} />}
+                </span>
                 <div className="sup-heading">
                     <h1 className="sup-title">Support</h1>
-                    <p className="sup-subtitle">Get help and track all your requests in one place</p>
+                    <p className="sup-subtitle">
+                        {mode === "feedback" ? "Share ideas or report a bug" : "Track your requests in one place"}
+                    </p>
                 </div>
-                <button className="sup-new-btn" onClick={() => setComposing(true)}>{Icon.plus} New request</button>
+                <div style={{ display: "inline-flex", gap: "0.25rem", padding: "0.22rem", borderRadius: "999px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", marginLeft: "auto" }}>
+                    <button
+                        type="button"
+                        onClick={() => setMode("tickets")}
+                        style={{
+                            display: "inline-flex", alignItems: "center", gap: "0.35rem",
+                            padding: "0.38rem 0.85rem", borderRadius: "999px", border: 0, cursor: "pointer",
+                            fontSize: "0.78rem", fontWeight: 600,
+                            background: mode === "tickets" ? "#fafafa" : "transparent",
+                            color: mode === "tickets" ? "#09090b" : "#a1a1aa",
+                        }}
+                    >
+                        <LuHeadphones size={13} /> Requests
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setMode("feedback")}
+                        style={{
+                            display: "inline-flex", alignItems: "center", gap: "0.35rem",
+                            padding: "0.38rem 0.85rem", borderRadius: "999px", border: 0, cursor: "pointer",
+                            fontSize: "0.78rem", fontWeight: 600,
+                            background: mode === "feedback" ? "#fafafa" : "transparent",
+                            color: mode === "feedback" ? "#09090b" : "#a1a1aa",
+                        }}
+                    >
+                        <LuMessageCircle size={13} /> Feedback
+                    </button>
+                </div>
+                {mode === "tickets" && (
+                    <button className="sup-new-btn" onClick={() => setComposing(true)} style={{ marginLeft: 0 }}>
+                        <LuPlus size={15} /> New request
+                    </button>
+                )}
             </div>
 
+            {mode === "feedback" ? (
+                <FeedbackPanel user={user} embedded />
+            ) : (
             <div className="sup-layout">
                 {/* List */}
                 <div className={`sup-list ${activeId ? "hide-mobile" : ""}`}>
@@ -110,10 +156,10 @@ const Support = ({ onOpenSidebar }) => {
                         <div className="sup-empty"><p>Loading…</p></div>
                     ) : tickets.length === 0 ? (
                         <div className="sup-empty">
-                            <span className="sup-empty-icon">{Icon.headset}</span>
+                            <span className="sup-empty-icon"><LuHeadphones size={22} /></span>
                             <strong>No requests yet</strong>
-                            <p>Need a hand? Start a new request and our team will reply right here.</p>
-                            <button className="sup-new-btn solid" onClick={() => setComposing(true)}>{Icon.plus} New request</button>
+                            <p>Start a request and our team will reply here.</p>
+                            <button className="sup-new-btn solid" onClick={() => setComposing(true)}><LuPlus size={15} /> New request</button>
                         </div>
                     ) : tickets.map((t) => (
                         <button key={t._id} className={`sup-item ${activeId === t._id ? "active" : ""}`} onClick={() => openThread(t)}>
@@ -131,20 +177,20 @@ const Support = ({ onOpenSidebar }) => {
                 <div className={`sup-thread ${activeId ? "" : "hide-mobile"}`}>
                     {!active ? (
                         <div className="sup-thread-empty">
-                            <span className="sup-empty-icon">{Icon.headset}</span>
+                            <span className="sup-empty-icon"><LuHeadphones size={22} /></span>
                             <strong>Select a request</strong>
-                            <p>Pick a request on the left to view the conversation, or start a new one.</p>
+                            <p>Pick a thread on the left or start a new one.</p>
                         </div>
                     ) : (
                         <>
                             <div className="sup-thread-head">
-                                <button className="sup-back" onClick={backToList} aria-label="Back">{Icon.back}</button>
+                                <button className="sup-back" onClick={backToList} aria-label="Back"><LuArrowLeft size={16} /></button>
                                 <div className="sup-thread-id">
                                     <strong>{active.topic}</strong>
                                     <span>{active.agentName ? `${active.agentName} from Support is helping you` : "Waiting for an agent to respond"}</span>
                                 </div>
                                 <span className={`sup-badge ${STATUS_TONE[active.status]}`}>{STATUS_LABEL[active.status] || active.status}</span>
-                                <button className="sup-del" onClick={removeTicket} title="Delete request">{Icon.trash}</button>
+                                <button className="sup-del" onClick={removeTicket} title="Delete request"><LuTrash2 size={15} /></button>
                             </div>
 
                             <div className="sup-msgs" ref={bodyRef}>
@@ -168,12 +214,13 @@ const Support = ({ onOpenSidebar }) => {
                                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                                     rows={1}
                                 />
-                                <button className="sup-send" onClick={send} disabled={sending || !text.trim()}>{Icon.send}</button>
+                                <button className="sup-send" onClick={send} disabled={sending || !text.trim()}><LuSend size={15} /></button>
                             </div>
                         </>
                     )}
                 </div>
             </div>
+            )}
 
             {composing && (
                 <NewRequestModal

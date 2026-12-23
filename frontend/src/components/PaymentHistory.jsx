@@ -30,8 +30,6 @@ const STATUS_OPTIONS = [
     { value: "Refunded", label: "Refunded" },
 ];
 
-const SCOPE_OPTIONS = [{ value: "month", label: "This Month" }, { value: "all", label: "All time" }];
-
 /* ---------------- stat card (3D TiltCard, clean Lucide icon) ---------------- */
 function PStat({ icon, label, value, sub, accent }) {
     return (
@@ -52,7 +50,6 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
     const [status, setStatus] = useState("All");
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
-    const [summaryScope, setSummaryScope] = useState("month");
     const [receiptId, setReceiptId] = useState(null);
     const [disputePayment, setDisputePayment] = useState(null);
     const [confirmingId, setConfirmingId] = useState(null);
@@ -87,30 +84,6 @@ const PaymentHistory = ({ onOpenSidebar, onNavigate }) => {
             amount: successful.reduce((s, p) => s + (Number(p.amount) || 0), 0),
         };
     }, [payments]);
-
-    // Scoped summary (This Month / All time) for the right rail.
-    const summary = useMemo(() => {
-        const now = new Date();
-        const inScope = (p) => {
-            if (summaryScope === "all") return true;
-            const d = p.createdAt ? new Date(p.createdAt) : null;
-            return d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-        };
-        const list = payments.filter(inScope);
-        const successful = list.filter((p) => p.status === "Successful");
-        return {
-            total: list.length,
-            successful: successful.length,
-            pending: list.filter((p) => p.status === "Pending").length,
-            amount: successful.reduce((s, p) => s + (Number(p.amount) || 0), 0),
-        };
-    }, [payments, summaryScope]);
-
-    // Most recent transactions for the activity card.
-    const recent = useMemo(
-        () => [...payments].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 3),
-        [payments]
-    );
 
     const route = (p) => {
         const r = p.ride_id || p.routeSnapshot || {};

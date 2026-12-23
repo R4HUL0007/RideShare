@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
-    LuUsers, LuShieldCheck, LuStar, LuZap, LuMapPin, LuClock,
+    LuZap, LuMapPin, LuClock, LuMenu, LuBike, LuCar,
     LuSmartphone, LuMessageSquare, LuPhone, LuShieldAlert, LuBanknote,
 } from "react-icons/lu";
 import MapsProvider from "./maps/MapsProvider";
@@ -20,9 +20,9 @@ import "../styles/rideRequest.css";
 const hasCoords = (c) => c && typeof c.lat === "number" && typeof c.lng === "number";
 const initials = (n = "") => n.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase() || "D";
 
-const MotoIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="17" r="3.5" /><circle cx="18.5" cy="17" r="3.5" /><path d="M5.5 17h7l4-7h-3" /><path d="M9 10h5" /></svg>;
-const AutoIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17V11a6 6 0 0 1 6-6h2l4 6h3a2 2 0 0 1 2 2v4" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><path d="M9 18h6" /></svg>;
-const CarIcon = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2v-3.34a2 2 0 0 1 .38-1.17l1.86-2.5A2 2 0 0 1 5.85 7H15l3.5 4.5 1.9.63A2 2 0 0 1 22 14v1a2 2 0 0 1-2 2h-1" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg>;
+const MotoIcon = <LuBike size={20} />;
+const AutoIcon = <LuZap size={20} />;
+const CarIcon = <LuCar size={20} />;
 const ICONS = { Bike: MotoIcon, Auto: AutoIcon, Car: CarIcon };
 const CAP = { Bike: "1 seat", Auto: "3 seats", Car: "4 seats" };
 
@@ -210,17 +210,17 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
             {/* Header */}
             <div className="rrq-head">
                 <button className="rrq-menu" onClick={onOpenSidebar} aria-label="Open menu">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></svg>
+                    <LuMenu size={20} />
                 </button>
-                <span className="rrq-head-icon">{CarIcon}</span>
+                <span className="rrq-head-icon"><LuZap size={20} /></span>
                 <div className="rrq-head-text">
-                    <h1>Request Personal Ride</h1>
-                    <p>On-demand campus pickup — pay via UPI or cash on arrival.</p>
+                    <h1>Personal Ride</h1>
+                    <p>On-demand campus pickup — UPI or cash on arrival.</p>
                     {stats && (
                         <div className="rrq-head-stats">
-                            <span><i className="rrq-live-dot" />{stats.driversOnline} Drivers Online</span>
+                            <span><i className="rrq-live-dot" />{stats.driversOnline} online</span>
                             <span className="rrq-sep">|</span>
-                            <span>Acceptance rate: {stats.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</span>
+                            <span>{stats.acceptanceRate != null ? `${stats.acceptanceRate}% acceptance` : "Live dispatch"}</span>
                         </div>
                     )}
                 </div>
@@ -238,8 +238,8 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                                 <LiveRideMap sourceCoords={mapSrc} destinationCoords={mapDst} source={active ? active.pickup?.address : form.source} destination={active ? active.destination?.address : form.destination} driverCoords={(status === "DRIVER_ASSIGNED" || status === "RIDE_STARTED") ? driverLoc : null} hideOverlay fill />
                             ) : (
                                 <div className="rrq-map-ph">
-                                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-                                    <p>Enter pickup and destination to preview your route.</p>
+                                    <LuMapPin size={38} strokeWidth={1.5} style={{ opacity: 0.35 }} />
+                                    <p>Enter pickup and drop to preview route.</p>
                                 </div>
                             )}
                         </div>
@@ -264,23 +264,6 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                             </div>
                         )}
                     </div>
-
-                    {/* Nearby drivers — so the passenger knows who's available in range. */}
-                    {!active && (
-                        <div className="rrq-nearby">
-                            <div className="rrq-nearby-title"><i className="rrq-live-dot" /> Nearby Drivers</div>
-                            <div className="rrq-nearby-grid">
-                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuUsers size={16} /></span><div><strong>{stats?.driversOnline ?? "—"}</strong><span>Online</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuShieldCheck size={16} /></span><div><strong>{stats?.verifiedDrivers ?? "—"}</strong><span>Verified</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuStar size={16} /></span><div><strong>{stats?.avgRating ?? "—"}</strong><span>Avg Rating</span></div></div>
-                                <div className="rrq-stat"><span className="rrq-stat-ic"><LuZap size={16} /></span><div><strong>{stats?.acceptanceRate != null ? `${stats.acceptanceRate}%` : "—"}</strong><span>Acceptance</span></div></div>
-                            </div>
-                            <div className="rrq-radius-row">
-                                <span><i className="rrq-radius-dot" /> Request Radius: {stats?.radiusKm ?? estimate?.radiusKm ?? 10} km</span>
-                                <span className="rrq-muted">Online verified drivers in range are alerted</span>
-                            </div>
-                        </div>
-                    )}
                 </div>
 
                 {/* RIGHT — flow */}

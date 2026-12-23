@@ -17,8 +17,6 @@ import {
   LuShieldCheck,
   LuShieldAlert,
   LuHeadphones,
-  LuLeaf,
-  LuMessageCircle,
   LuUser,
   LuLayoutDashboard,
   LuLogOut,
@@ -85,7 +83,7 @@ const Sidebar = ({ user, activeTab, setActiveTab, sidebarOpen, setSidebarOpen })
   }, [activeTab]);
 
   useEffect(() => {
-    if (['safety', 'support', 'feedback', 'sustainability'].includes(activeTab)) {
+    if (['safety', 'support', 'feedback'].includes(activeTab)) {
       setCollapsed((c) => (c.more ? { ...c, more: false } : c));
     }
   }, [activeTab]);
@@ -168,7 +166,7 @@ const Sidebar = ({ user, activeTab, setActiveTab, sidebarOpen, setSidebarOpen })
                 </li>
                 <li className={`nav-item ${activeTab === 'requestRide' ? 'active' : ''}`} onClick={() => go('requestRide')}>
                   <span className="nav-icon"><LuZap size={17} /></span>
-                  Request Personal Ride
+                  Personal Ride
                 </li>
                 {driverVerified && (
                   <li className={`nav-item ${activeTab === 'driveRequests' ? 'active' : ''}`} onClick={() => go('driveRequests')}>
@@ -250,17 +248,9 @@ const Sidebar = ({ user, activeTab, setActiveTab, sidebarOpen, setSidebarOpen })
                   <span className="nav-icon"><LuShieldAlert size={17} /></span>
                   Safety Center
                 </li>
-                <li className={`nav-item ${activeTab === 'support' ? 'active' : ''}`} onClick={() => go('support')}>
+                <li className={`nav-item ${activeTab === 'support' || activeTab === 'feedback' ? 'active' : ''}`} onClick={() => go('support')}>
                   <span className="nav-icon"><LuHeadphones size={17} /></span>
                   Support
-                </li>
-                <li className={`nav-item ${activeTab === 'sustainability' ? 'active' : ''}`} onClick={() => go('sustainability')}>
-                  <span className="nav-icon"><LuLeaf size={17} /></span>
-                  Sustainability
-                </li>
-                <li className={`nav-item ${activeTab === 'feedback' ? 'active' : ''}`} onClick={() => go('feedback')}>
-                  <span className="nav-icon"><LuMessageCircle size={17} /></span>
-                  Feedback
                 </li>
               </ul>
             )}

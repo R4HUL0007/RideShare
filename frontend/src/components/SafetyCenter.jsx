@@ -12,6 +12,10 @@ import {
     LuCar,
     LuShieldCheck,
     LuUser,
+    LuMenu,
+    LuBell,
+    LuMapPin,
+    LuArrowRight,
 } from "react-icons/lu";
 import {
     getSafetyOverview, listContacts, addContact, updateContact, deleteContact, setPrimaryContact,
@@ -66,15 +70,15 @@ const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
             <div className="sf-topbar">
                 {onOpenSidebar && (
                     <button className="sf-hamburger" onClick={onOpenSidebar} aria-label="Open menu">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                        <LuMenu size={20} />
                     </button>
                 )}
                 <span className="sf-title-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg>
+                    <LuShieldCheck size={20} />
                 </span>
                 <div className="sf-heading">
                     <h1 className="sf-title">Safety Center</h1>
-                    <p className="sf-subtitle">Your safety and peace of mind, always</p>
+                    <p className="sf-subtitle">Emergency contacts, reports &amp; safety tools</p>
                 </div>
             </div>
 
@@ -87,7 +91,7 @@ const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
             </div>
 
             <div className="sf-content">
-                {tab === "overview" && <Overview overview={overview} contacts={contacts} loading={loading} onGoContacts={() => setTab("contacts")} onVerify={() => onNavigate?.("verification")} onGuidelines={() => setTab("guidelines")} onSupport={() => setSupportOpen(true)} onEmail={() => setEmailOpen(true)} />}
+                {tab === "overview" && <Overview overview={overview} contacts={contacts} loading={loading} onGoContacts={() => setTab("contacts")} onVerify={() => onNavigate?.("verification")} onGuidelines={() => setTab("guidelines")} onOpenSupport={() => onNavigate?.("support")} />}
                 {tab === "contacts" && <Contacts contacts={contacts} onReload={loadAll} />}
                 {tab === "report" && <ReportForm onSubmitted={loadAll} onDone={() => setTab("incidents")} />}
                 {tab === "incidents" && <Incidents incidents={incidents} loading={loading} />}
@@ -108,37 +112,37 @@ const SafetyCenter = ({ onOpenSidebar, onNavigate }) => {
 };
 
 /* ---------------- Overview ---------------- */
-const Overview = ({ overview, contacts, loading, onGoContacts, onVerify, onGuidelines, onSupport, onEmail }) => {
+const Overview = ({ overview, loading, onGoContacts, onVerify, onGuidelines, onOpenSupport }) => {
     const contactsCount = overview?.emergencyContacts ?? 0;
     const openReports = overview?.openReports ?? 0;
     const verified = overview?.isDriverVerified;
-    const arrow = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>;
+    const arrow = <LuArrowRight size={15} />;
     return (
         <div>
             {/* Stat cards */}
             <div className="sf-ov-stats">
                 <div className="sf-ov-stat">
-                    <span className="sf-ov-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg></span>
+                    <span className="sf-ov-icon pink"><LuBell size={18} /></span>
                     <div className="sf-ov-body">
                         <div className="sf-ov-value">{loading ? "—" : contactsCount}</div>
                         <div className="sf-ov-label">Emergency Contacts</div>
-                        <div className="sf-ov-sub">{contactsCount > 0 ? "Contacts added" : "Add contacts to stay protected"}</div>
+                        <div className="sf-ov-sub">{contactsCount > 0 ? "Ready for SOS alerts" : "Add at least one contact"}</div>
                     </div>
                 </div>
                 <div className="sf-ov-stat">
-                    <span className="sf-ov-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><line x1="4" y1="22" x2="4" y2="15" /></svg></span>
+                    <span className="sf-ov-icon pink"><LuFlag size={18} /></span>
                     <div className="sf-ov-body">
                         <div className="sf-ov-value">{loading ? "—" : openReports}</div>
                         <div className="sf-ov-label">Open Reports</div>
-                        <div className="sf-ov-sub">{openReports > 0 ? "Reports under review" : "No open safety reports"}</div>
+                        <div className="sf-ov-sub">{openReports > 0 ? "Under team review" : "All clear"}</div>
                     </div>
                 </div>
                 <div className="sf-ov-stat wide">
-                    <span className="sf-ov-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />{verified && <polyline points="9 12 11 14 15 10" />}</svg></span>
+                    <span className="sf-ov-icon"><LuShieldCheck size={18} /></span>
                     <div className="sf-ov-body">
                         <div className="sf-ov-value">{loading ? "—" : (verified ? "Verified" : "Not verified")}</div>
                         <div className="sf-ov-label">Driver Verification</div>
-                        <div className="sf-ov-sub">{verified ? "Your documents are verified" : "Complete verification to build trust"}</div>
+                        <div className="sf-ov-sub">{verified ? "Documents approved" : "Upload DL & RC to unlock driver mode"}</div>
                     </div>
                     {!loading && !verified && (
                         <button className="sf-btn ghost sf-ov-action" onClick={onVerify}>Verify Now</button>
@@ -149,56 +153,50 @@ const Overview = ({ overview, contacts, loading, onGoContacts, onVerify, onGuide
             {/* Add contacts banner */}
             {(!loading && contactsCount === 0) && (
                 <div className="sf-callout sf-ov-callout">
-                    <span className="sf-callout-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg></span>
+                    <span className="sf-callout-icon"><LuPhone size={19} /></span>
                     <div className="sf-callout-text">
                         <strong>Add emergency contacts</strong>
-                        <p>So they're alerted instantly if you ever trigger an SOS during a ride.</p>
+                        <p>Alerted instantly if you trigger SOS during a trip.</p>
                     </div>
-                    <button className="sf-btn light sf-callout-btn" onClick={onGoContacts}>Add a Contact {arrow}</button>
+                    <button className="sf-btn light sf-callout-btn" onClick={onGoContacts}>Add Contact {arrow}</button>
                 </div>
             )}
 
             {/* Safety Features */}
             <div className="sf-features-head">
                 <h3 className="sf-section-title">Safety Features</h3>
-                <p className="sf-features-sub">Tools designed to keep you safe on every ride.</p>
             </div>
             <div className="sf-features">
                 <button className="sf-feature" onClick={onGuidelines}>
-                    <span className="sf-feature-icon pink"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></span>
+                    <span className="sf-feature-icon pink"><LuMapPin size={18} /></span>
                     <h4 className="sf-feature-title">Trip Sharing</h4>
-                    <p className="sf-feature-desc">Share a secure live-tracking link with trusted contacts during any active ride — available from the live tracking screen.</p>
+                    <p className="sf-feature-desc">Share a live tracking link during any active ride.</p>
                     <span className="sf-feature-arrow">{arrow}</span>
                 </button>
                 <button className="sf-feature" onClick={onGuidelines}>
-                    <span className="sf-feature-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg></span>
+                    <span className="sf-feature-icon red"><LuBell size={18} /></span>
                     <h4 className="sf-feature-title">SOS Button</h4>
-                    <p className="sf-feature-desc">A one-tap emergency alert appears during active rides. It shares your location, ride details and a tracking link with your contacts and our team.</p>
+                    <p className="sf-feature-desc">One-tap alert sends your GPS and trip details instantly.</p>
                     <span className="sf-feature-arrow">{arrow}</span>
                 </button>
                 <button className="sf-feature" onClick={onVerify}>
-                    <span className="sf-feature-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" /></svg></span>
+                    <span className="sf-feature-icon green"><LuShieldCheck size={18} /></span>
                     <h4 className="sf-feature-title">Verified Drivers</h4>
-                    <p className="sf-feature-desc">Drivers upload their license, vehicle RC and photos for admin review. Look for the verified badge before you ride.</p>
+                    <p className="sf-feature-desc">DL &amp; RC checked by admins before drivers offer rides.</p>
                     <span className="sf-feature-arrow">{arrow}</span>
                 </button>
             </div>
 
             {/* Need help */}
             <div className="sf-help">
-                <span className="sf-help-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></svg></span>
+                <span className="sf-help-icon"><LuHeadphones size={19} /></span>
                 <div className="sf-help-text">
                     <strong>Need help?</strong>
-                    <p>Get instant answers from our assistant any time, or email us and we'll get back to you.</p>
+                    <p>Message our team or track open tickets in Support.</p>
                 </div>
                 <div className="sf-help-actions">
-                    <button className="sf-btn light sf-help-btn" onClick={onSupport}>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-                        Chat with us
-                    </button>
-                    <button className="sf-btn ghost sf-help-btn" onClick={onEmail}>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 5L2 7" /></svg>
-                        Email us
+                    <button className="sf-btn light sf-help-btn" onClick={onOpenSupport}>
+                        <LuHeadphones size={14} /> Open Support
                     </button>
                 </div>
             </div>

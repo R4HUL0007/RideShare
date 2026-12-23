@@ -52,6 +52,8 @@
 }
 
 .fbp-body { max-width: 760px; margin: 0 auto; width: 100%; }
+.fbp-embedded { width: 100%; padding-top: 0.75rem; }
+.fbp-embedded .fbp-body { max-width: 720px; margin: 0; }
 .fbp-heading { min-width: 0; }
 .fbp-title { font-size: 1.4rem; font-weight: 800; margin: 0; color: #f4f4f5; }
 .fbp-subtitle { font-size: 0.82rem; color: #9ca3af; margin: 0.15rem 0 0; }

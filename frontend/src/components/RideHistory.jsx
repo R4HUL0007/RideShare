@@ -8,6 +8,7 @@ import { haversineKm } from "../utils/mapUtils";
 import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import LiveRideMap from "./maps/LiveRideMap";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import "../styles/rideHistory.css";
 
 const hasCoords = (c) => c && typeof c.lat === "number" && typeof c.lng === "number";
@@ -84,17 +85,14 @@ function MiniRouteMap({ ride, onRouteInfo }) {
 
 function StatCard({ icon, label, value, sub, accent }) {
     return (
-        <div className={`rh-stat accent-${accent || "violet"}`}>
+        <TiltCard className={`rh-stat accent-${accent || "violet"}`} maxTilt={4}>
             <div className="rh-stat-head">
                 <span className="rh-stat-icon">{icon}</span>
                 <span className="rh-stat-label">{label}</span>
-                <svg className="rh-stat-spark" viewBox="0 0 64 24" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M1 18 L10 12 L18 16 L27 7 L36 13 L45 5 L54 10 L63 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
             </div>
             <div className="rh-stat-value">{value}</div>
             {sub ? <div className="rh-stat-sub">{sub}</div> : null}
-        </div>
+        </TiltCard>
     );
 }
 

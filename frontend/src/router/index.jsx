@@ -37,9 +37,8 @@ const TAB_ROUTES = [
     { path: "support", tab: "support" },
     { path: "sustainability", tab: "sustainability" },
     { path: "profile", tab: "profile" },
-    { path: "search-results", tab: "searchResults" },
-    // In-app feedback tab. Uses a distinct path so it doesn't collide with the
-    // PUBLIC "/feedback" page (which renders the standalone public form).
+    // In-app feedback tab (opens Support on the Feedback tab). Uses a distinct path
+    // so it doesn't collide with the PUBLIC "/feedback" page.
     { path: "share-feedback", tab: "feedback" },
 ];
 
