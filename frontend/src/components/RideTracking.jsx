@@ -136,6 +136,12 @@ function RideTrackingInner({ rideId, user, onClose }) {
     const [payState, setPayState] = useState(null); // null | "paying" | "paid"
     const settledRef = useRef(false);
     const watchIdRef = useRef(null);
+    const stateRef = useRef(state);
+    const etaRef = useRef(eta);
+    const distanceRef = useRef(distance);
+    stateRef.current = state;
+    etaRef.current = eta;
+    distanceRef.current = distance;
     const userId = user?.id || user?._id;
 
     // Load the tracking snapshot.
@@ -343,13 +349,14 @@ function RideTrackingInner({ rideId, user, onClose }) {
                 setDriverLoc(loc);
                 // Derive a pre-start proximity state from distance to pickup.
                 let derived;
-                if (state !== "in_progress" && state !== "completed" && hasCoords(snapshot?.sourceCoords)) {
+                const curState = stateRef.current;
+                if (curState !== "in_progress" && curState !== "completed" && hasCoords(snapshot?.sourceCoords)) {
                     const km = haversineKm(loc, snapshot.sourceCoords);
                     if (km != null) derived = km <= ARRIVED_KM ? "arrived" : km <= ARRIVING_KM ? "arriving" : "enroute";
                 }
                 try {
                     await axiosInstance.post(`${API_BASE_URL}/rides/${rideId}/tracking/location`, {
-                        ...loc, state: derived, eta, distance,
+                        ...loc, state: derived, eta: etaRef.current, distance: distanceRef.current,
                     });
                     if (derived) setState((s) => (s === "in_progress" || s === "completed" ? s : derived));
                 } catch { /* network hiccup — keep watching */ }

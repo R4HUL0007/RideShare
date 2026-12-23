@@ -22,6 +22,7 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
     const [ledger, setLedger] = useState(null);
     const [otp, setOtp] = useState("");
     const [busy, setBusy] = useState(false);
+    const [driverLoc, setDriverLoc] = useState(null);
     const watchRef = useRef(null);
     const activeId = active?._id;
 
@@ -48,17 +49,22 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
     // passenger can watch the driver approach and then ride to the destination.
     useEffect(() => {
         const sharing = active?.status === "DRIVER_ASSIGNED" || active?.status === "RIDE_STARTED";
-        if (sharing && activeId && "geolocation" in navigator && watchRef.current == null) {
+        if (sharing && activeId && "geolocation" in navigator) {
             watchRef.current = navigator.geolocation.watchPosition(
-                (pos) => updateDriverLocationPersonal(activeId, pos.coords.latitude, pos.coords.longitude).catch(() => {}),
+                (pos) => {
+                    const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                    setDriverLoc(loc);
+                    updateDriverLocationPersonal(activeId, loc.lat, loc.lng).catch(() => {});
+                },
                 () => {}, { enableHighAccuracy: true, maximumAge: 10000 }
             );
         }
-        if (!sharing && watchRef.current != null) {
-            navigator.geolocation.clearWatch(watchRef.current);
-            watchRef.current = null;
-        }
-        return () => { if (watchRef.current != null && !sharing) { navigator.geolocation.clearWatch(watchRef.current); watchRef.current = null; } };
+        return () => {
+            if (watchRef.current != null) {
+                navigator.geolocation.clearWatch(watchRef.current);
+                watchRef.current = null;
+            }
+        };
     }, [active?.status, activeId]);
 
     const act = async (fn, okMsg) => {
@@ -131,7 +137,7 @@ const DriverRidesInner = ({ onOpenSidebar, onNavigate }) => {
                         <div className="rrq-map-card">
                             <div className="rrq-map">
                                 {showMap ? (
-                                    <LiveRideMap sourceCoords={active.pickup} destinationCoords={active.destination} source={active.pickup?.address} destination={active.destination?.address} hideOverlay />
+                                    <LiveRideMap sourceCoords={active.pickup} destinationCoords={active.destination} source={active.pickup?.address} destination={active.destination?.address} driverCoords={driverLoc} hideOverlay />
                                 ) : (
                                     <div className="rrq-map-ph"><p>Route preview</p></div>
                                 )}
