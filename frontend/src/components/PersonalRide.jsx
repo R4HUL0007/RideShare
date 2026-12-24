@@ -34,6 +34,7 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
     const [paying, setPaying] = useState(false);
     const [active, setActive] = useState(null);
     const [driverLoc, setDriverLoc] = useState(null);
+    const [searchSecs, setSearchSecs] = useState(0);
     const activeId = active?._id;
     const pollRef = useRef(null);
 
@@ -118,6 +119,16 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
         socket.on("driver_location", onLoc);
         return () => socket.off("driver_location", onLoc);
     }, [activeId]);
+
+    // Live elapsed timer while searching for a nearby driver
+    useEffect(() => {
+        if (active?.status !== "SEARCHING") { setSearchSecs(0); return undefined; }
+        const started = active?.createdAt ? new Date(active.createdAt).getTime() : Date.now();
+        const tick = () => setSearchSecs(Math.max(0, Math.floor((Date.now() - started) / 1000)));
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+    }, [active?.status, active?.createdAt]);
 
     // Fetch fare estimate once both coords are set.
     const bothCoords = hasCoords(form.sourceCoords) && hasCoords(form.destinationCoords);
@@ -323,10 +334,35 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
                         </>
                     ) : status === "SEARCHING" ? (
                         <div className="rrq-broadcasting">
-                            <div className="rrq-radar"><span /><span /><span /><div className="rrq-radar-core">{ICONS[active.vehicleType]}</div></div>
-                            <h3>Finding you a driver…</h3>
-                            <p className="rrq-muted" style={{ textAlign: "center" }}>{active.destination?.address} · ₹{active.estimatedFare}</p>
-                            <button className="rrq-cancel-link" onClick={cancel}>Cancel request</button>
+                            <div className="rrq-sonar-stage" aria-hidden="true">
+                                <div className="rrq-sonar-grid">
+                                    <span className="rrq-sonar-ring r1" />
+                                    <span className="rrq-sonar-ring r2" />
+                                    <span className="rrq-sonar-ring r3" />
+                                    <span className="rrq-sonar-axis x" />
+                                    <span className="rrq-sonar-axis y" />
+                                    <div className="rrq-sonar-sweep" />
+                                    <span className="rrq-sonar-wave w1" />
+                                    <span className="rrq-sonar-wave w2" />
+                                    <span className="rrq-sonar-wave w3" />
+                                    <span className="rrq-sonar-orbit o1"><i className="rrq-sonar-blip" /></span>
+                                    <span className="rrq-sonar-orbit o2"><i className="rrq-sonar-blip" /></span>
+                                    <span className="rrq-sonar-orbit o3"><i className="rrq-sonar-blip" /></span>
+                                    <div className="rrq-sonar-core">{ICONS[active.vehicleType]}</div>
+                                </div>
+                            </div>
+
+                            <div className="rrq-sonar-pill">
+                                <i className="rrq-live-dot" />
+                                <span>Scanning {stats?.radiusKm ?? 10} km · {Math.floor(searchSecs / 60)}:{String(searchSecs % 60).padStart(2, "0")}</span>
+                            </div>
+
+                            <h3>Matching with nearby drivers…</h3>
+                            <p className="rrq-sonar-sub">
+                                {active.destination?.address} · <strong>₹{active.estimatedFare}</strong>
+                            </p>
+
+                            <button className="rrq-cancel-btn" onClick={cancel}>Cancel request</button>
                         </div>
                     ) : status === "PAYMENT_RECEIVED" ? (
                         <div className="rrq-assigned">
