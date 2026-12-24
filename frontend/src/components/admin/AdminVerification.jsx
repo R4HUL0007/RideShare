@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import { LuEye, LuRotateCcw } from "react-icons/lu";
 import { adminVerificationList, adminVerificationDetail, adminVerificationDecision } from "../../services/verificationService";
 import { Badge, Modal, StatCard, useAdminList, fmtDate } from "./AdminUI";
+import DocPreviewModal from "../DocPreviewModal";
+import { getDocPreviewUrl } from "../../utils/docUrl";
 import { toast } from "react-toastify";
 
 const Ico = {
@@ -15,6 +18,8 @@ const AdminVerification = () => {
     const { items, meta, stats, loading, params, setParam, setPage, reload } = useAdminList(adminVerificationList, {});
     const [detail, setDetail] = useState(null);
     const [decideModal, setDecideModal] = useState(null);
+    const [reverifyModal, setReverifyModal] = useState(null);
+    const [previewDoc, setPreviewDoc] = useState(null);
     const [remarks, setRemarks] = useState("");
     const [showMore, setShowMore] = useState(false);
 
@@ -25,15 +30,15 @@ const AdminVerification = () => {
         } catch { toast.error("Failed to load verification."); }
     };
 
-    const handleDecision = async (decision) => {
-        if (!decideModal) return;
+    const handleDecision = async (decision, target = decideModal) => {
+        if (!target) return;
         if (remarks.trim().length < 5) {
             toast.info("Please add remarks for this decision (at least 5 characters)."); return;
         }
         try {
-            await adminVerificationDecision(decideModal._id, decision, remarks);
-            toast.success(`Verification ${decision}.`);
-            setDecideModal(null); setDetail(null); setRemarks("");
+            await adminVerificationDecision(target._id, decision, remarks);
+            toast.success(target === reverifyModal ? "Re-verification requested — driver notified." : `Verification ${decision}.`);
+            setDecideModal(null); setReverifyModal(null); setDetail(null); setRemarks("");
             reload();
         } catch (e) { toast.error(e.response?.data?.message || "Action failed."); }
     };
@@ -158,7 +163,18 @@ const AdminVerification = () => {
                                             <td>
                                                 <div className="adm-btn-row">
                                                     <button className="adm-btn" onClick={() => openDetail(r._id)}>Review</button>
-                                                    {r.status === "pending" && <button className="adm-btn success" onClick={() => setDecideModal(r)}>Decide</button>}
+                                                    {(r.status === "pending" || r.status === "rejected") && (
+                                                        <button className="adm-btn success" onClick={() => setDecideModal(r)}>Decide</button>
+                                                    )}
+                                                    {r.status === "approved" && (
+                                                        <button
+                                                            className="adm-btn danger"
+                                                            style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                                                            onClick={() => { setRemarks(""); setReverifyModal(r); }}
+                                                        >
+                                                            <LuRotateCcw size={13} /> Re-verify
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -177,32 +193,6 @@ const AdminVerification = () => {
                 )}
             </div>
 
-            {/* About Verification strip */}
-            <div className="adm-tips adm-tips--5">
-                <div className="adm-tips-grid">
-                    <div className="adm-tip">
-                        <span className="adm-tip-icon">{Ico.file}</span>
-                        <div><strong>About Verification</strong><span>Drivers submit their license and vehicle documents for admin review before they can publish rides.</span></div>
-                    </div>
-                    <div className="adm-tip">
-                        <span className="adm-tip-icon">{Ico.clock}</span>
-                        <div><strong>Pending Review</strong><span>Documents submitted and awaiting admin review.</span></div>
-                    </div>
-                    <div className="adm-tip">
-                        <span className="adm-tip-icon">{Ico.check}</span>
-                        <div><strong>Approved</strong><span>Driver is verified and can create rides.</span></div>
-                    </div>
-                    <div className="adm-tip">
-                        <span className="adm-tip-icon">{Ico.x}</span>
-                        <div><strong>Rejected</strong><span>Documents were invalid — driver may resubmit.</span></div>
-                    </div>
-                    <div className="adm-tip">
-                        <span className="adm-tip-icon">{Ico.expired}</span>
-                        <div><strong>Expired</strong><span>Verification needs to be renewed.</span></div>
-                    </div>
-                </div>
-            </div>
-
             {/* Detail Modal */}
             {detail && (
                 <Modal title={`Verification: ${detail.user_id?.name || "Driver"}`} onClose={() => setDetail(null)}>
@@ -215,24 +205,73 @@ const AdminVerification = () => {
                     <div style={{ marginTop: "1rem" }}>
                         <div className="adm-panel-title">Driving License</div>
                         {detail.drivingLicense?.url ? (
-                            <a href={detail.drivingLicense.url} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>View Document ↗</a>
-                        ) : <span style={{ color: "#6b7280" }}>Not uploaded</span>}
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginTop: "0.45rem", padding: "0.55rem", borderRadius: "0.65rem", border: "1px solid rgba(255,255,255,0.08)", background: "rgba(255,255,255,0.02)" }}>
+                                <img
+                                    src={getDocPreviewUrl(detail.drivingLicense.url, detail.drivingLicense.fileName, 1)}
+                                    alt="Driving License"
+                                    onClick={() => setPreviewDoc({ url: detail.drivingLicense.url, title: `${detail.user_id?.name || "Driver"} · Driving License`, fileName: detail.drivingLicense.fileName || "" })}
+                                    style={{ width: 68, height: 48, objectFit: "cover", borderRadius: "0.4rem", cursor: "pointer", border: "1px solid rgba(255,255,255,0.1)" }}
+                                />
+                                <div style={{ flex: 1, minWidth: 0, fontSize: "0.78rem", color: "#d4d4d8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                    {detail.drivingLicense.fileName || "Driving License"}
+                                </div>
+                                <button
+                                    type="button"
+                                    className="adm-btn"
+                                    style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                                    onClick={() => setPreviewDoc({ url: detail.drivingLicense.url, title: `${detail.user_id?.name || "Driver"} · Driving License`, fileName: detail.drivingLicense.fileName || "" })}
+                                >
+                                    <LuEye size={13} /> View
+                                </button>
+                            </div>
+                        ) : <span style={{ color: "#6b7280", fontSize: "0.8rem" }}>Not uploaded</span>}
                     </div>
 
-                    {(detail.vehicles || []).map((v, i) => (
-                        <div key={i} style={{ marginTop: "1rem" }}>
-                            <div className="adm-panel-title">{v.vehicle_id?.make} {v.vehicle_id?.model} ({v.vehicle_id?.licensePlate || "No plate"})</div>
-                            <div className="adm-kv"><span className="k">RC</span><span>{v.rc?.url ? <a href={v.rc.url} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>View ↗</a> : "Not uploaded"}</span></div>
-                            <div className="adm-kv"><span className="k">Front Photo</span><span>{v.photos?.front?.url ? <a href={v.photos.front.url} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>View ↗</a> : "—"}</span></div>
-                            <div className="adm-kv"><span className="k">Side Photo</span><span>{v.photos?.side?.url ? <a href={v.photos.side.url} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>View ↗</a> : "—"}</span></div>
-                            <div className="adm-kv"><span className="k">Rear Photo</span><span>{v.photos?.rear?.url ? <a href={v.photos.rear.url} target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>View ↗</a> : "—"}</span></div>
-                        </div>
-                    ))}
+                    {(detail.vehicles || []).map((v, i) => {
+                        const vName = `${v.vehicle_id?.make || ""} ${v.vehicle_id?.model || ""}`.trim() || `Vehicle ${i + 1}`;
+                        const rows = [
+                            ["RC", v.rc?.url, v.rc?.fileName || "RC Document"],
+                            ["Front Photo", v.photos?.front?.url, "Front Photo"],
+                            ["Side Photo", v.photos?.side?.url, "Side Photo"],
+                            ["Rear Photo", v.photos?.rear?.url, "Rear Photo"],
+                        ];
+                        return (
+                            <div key={i} style={{ marginTop: "1rem" }}>
+                                <div className="adm-panel-title">{vName} ({v.vehicle_id?.licensePlate || "No plate"})</div>
+                                {rows.map(([lbl, docUrl, fname]) => (
+                                    <div className="adm-kv" key={lbl}>
+                                        <span className="k">{lbl}</span>
+                                        <span>
+                                            {docUrl ? (
+                                                <button
+                                                    type="button"
+                                                    className="adm-btn"
+                                                    style={{ padding: "0.22rem 0.6rem", fontSize: "0.74rem", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                                                    onClick={() => setPreviewDoc({ url: docUrl, title: `${vName} · ${lbl}`, fileName: fname })}
+                                                >
+                                                    <LuEye size={12} /> View
+                                                </button>
+                                            ) : "—"}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        );
+                    })}
 
                     <div className="adm-modal-actions">
                         <button className="adm-btn" onClick={() => setDetail(null)}>Close</button>
-                        {detail.status === "pending" && (
-                            <button className="adm-btn success" onClick={() => { setDecideModal(detail); }}>Decide</button>
+                        {(detail.status === "pending" || detail.status === "rejected") && (
+                            <button className="adm-btn success" onClick={() => setDecideModal(detail)}>Decide</button>
+                        )}
+                        {detail.status === "approved" && (
+                            <button
+                                className="adm-btn danger"
+                                style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+                                onClick={() => { setRemarks(""); setReverifyModal(detail); }}
+                            >
+                                <LuRotateCcw size={13} /> Request Re-verification
+                            </button>
                         )}
                     </div>
                 </Modal>
@@ -246,7 +285,9 @@ const AdminVerification = () => {
                     actions={
                         <>
                             <button className="adm-btn" onClick={() => { setDecideModal(null); setRemarks(""); }}>Cancel</button>
-                            <button className="adm-btn danger" onClick={() => handleDecision("rejected")}>Reject</button>
+                            {decideModal.status !== "rejected" && (
+                                <button className="adm-btn danger" onClick={() => handleDecision("rejected")}>Reject</button>
+                            )}
                             <button className="adm-btn success" onClick={() => handleDecision("approved")}>Approve</button>
                         </>
                     }
@@ -254,6 +295,39 @@ const AdminVerification = () => {
                     <p style={{ fontSize: "0.82rem", color: "#9ca3af", marginBottom: "0.7rem" }}>Review the documents first (click "Review"), then approve or reject.</p>
                     <textarea className="adm-textarea" placeholder="Remarks (required · visible to driver)…" value={remarks} onChange={(e) => setRemarks(e.target.value)} />
                 </Modal>
+            )}
+
+            {/* Re-verify Modal (for already-approved drivers) */}
+            {reverifyModal && (
+                <Modal
+                    title={`Re-verify: ${reverifyModal.user_id?.name || "Driver"}`}
+                    onClose={() => { setReverifyModal(null); setRemarks(""); }}
+                    actions={
+                        <>
+                            <button className="adm-btn" onClick={() => { setReverifyModal(null); setRemarks(""); }}>Cancel</button>
+                            <button className="adm-btn danger" onClick={() => handleDecision("rejected", reverifyModal)}>Revoke &amp; Request Re-verify</button>
+                        </>
+                    }
+                >
+                    <p style={{ fontSize: "0.82rem", color: "#9ca3af", marginBottom: "0.7rem" }}>
+                        This will temporarily revoke the driver's verified badge and ask them to re-submit updated documents on their Verification page.
+                    </p>
+                    <textarea
+                        className="adm-textarea"
+                        placeholder="Reason for re-verification (e.g. Expired DL, unclear RC photo)…"
+                        value={remarks}
+                        onChange={(e) => setRemarks(e.target.value)}
+                    />
+                </Modal>
+            )}
+
+            {previewDoc && (
+                <DocPreviewModal
+                    url={previewDoc.url}
+                    title={previewDoc.title}
+                    fileName={previewDoc.fileName}
+                    onClose={() => setPreviewDoc(null)}
+                />
             )}
         </div>
     );

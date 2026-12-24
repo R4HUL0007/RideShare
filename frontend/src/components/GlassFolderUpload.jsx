@@ -5,7 +5,10 @@ import {
     LuCircleCheck,
     LuX,
     LuRefreshCw,
+    LuEye,
 } from "react-icons/lu";
+import DocPreviewModal from "./DocPreviewModal";
+import { getDocPreviewUrl, isCloudinaryImagePdf } from "../utils/docUrl";
 import "../styles/glassFolder.css";
 
 /**
@@ -30,9 +33,16 @@ const GlassFolderUpload = ({
     const [dragOver, setDragOver] = useState(false);
     const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
     const [justDropped, setJustDropped] = useState(false);
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const [thumbBroken, setThumbBroken] = useState(false);
 
-    const isImage = Boolean(fileUrl && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(fileUrl));
     const hasFile = Boolean(fileUrl);
+    const canShowThumb = Boolean(
+        hasFile &&
+        !thumbBroken &&
+        (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(fileUrl) || isCloudinaryImagePdf(fileUrl, fileName))
+    );
+    const thumbSrc = canShowThumb ? getDocPreviewUrl(fileUrl, fileName, 1) : "";
 
     const triggerPick = () => {
         if (disabled || uploading) return;
@@ -126,8 +136,8 @@ const GlassFolderUpload = ({
                     <div className="gf-sheet gf-sheet-1" />
                     <div className="gf-sheet gf-sheet-2" />
                     <div className="gf-sheet gf-sheet-3">
-                        {hasFile && isImage ? (
-                            <img src={fileUrl} alt="" className="gf-sheet-thumb" />
+                        {canShowThumb ? (
+                            <img src={thumbSrc} alt="" className="gf-sheet-thumb" onError={() => setThumbBroken(true)} />
                         ) : hasFile ? (
                             <div className="gf-sheet-doc">
                                 <LuFileText size={22} />
@@ -192,22 +202,24 @@ const GlassFolderUpload = ({
                     <button type="button" className="gf-act-btn" onClick={triggerPick}>
                         <LuRefreshCw size={13} /> Replace
                     </button>
-                    {!isImage && (
-                        <a
-                            href={fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="gf-act-btn"
-                        >
-                            <LuFileText size={13} /> View
-                        </a>
-                    )}
+                    <button type="button" className="gf-act-btn" onClick={() => setPreviewOpen(true)}>
+                        <LuEye size={13} /> View
+                    </button>
                     {onRemove && (
                         <button type="button" className="gf-act-btn danger" onClick={onRemove}>
                             <LuX size={13} /> Remove
                         </button>
                     )}
                 </div>
+            )}
+
+            {previewOpen && hasFile && (
+                <DocPreviewModal
+                    url={fileUrl}
+                    title={label}
+                    fileName={fileName}
+                    onClose={() => setPreviewOpen(false)}
+                />
             )}
         </div>
     );

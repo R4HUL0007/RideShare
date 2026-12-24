@@ -12,11 +12,14 @@ import {
     LuClock,
     LuCircleAlert,
     LuArrowRight,
+    LuEye,
 } from "react-icons/lu";
 import { getMyVerification, submitVerification } from "../services/verificationService";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../utils/constants";
 import GlassFolderUpload from "./GlassFolderUpload";
+import DocPreviewModal from "./DocPreviewModal";
+import { getDocPreviewUrl } from "../utils/docUrl";
 import "../styles/verification.css";
 
 // Status → banner content. Drives the headline strip + pill.
@@ -41,6 +44,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
     const [submitting, setSubmitting] = useState(false);
     const [dlUploading, setDlUploading] = useState(false);
     const [uploadingKey, setUploadingKey] = useState("");
+    const [previewDoc, setPreviewDoc] = useState(null);
 
     // Form state
     const [dl, setDl] = useState({ url: "", fileName: "" });
@@ -327,10 +331,92 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                 </div>
                             </div>
                         )}
+
+                        {/* Submitted / Approved Documents Viewer */}
+                        <section className="vf-section">
+                            <h3 className="vf-section-title">
+                                <LuFileText size={16} />
+                                {status === "approved" ? "Approved Documents" : "Submitted Documents"}
+                            </h3>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "0.75rem" }}>
+                                {verification?.drivingLicense?.url && (
+                                    <div style={{ border: "1px solid rgba(255,255,255,0.09)", borderRadius: "0.8rem", background: "rgba(255,255,255,0.02)", padding: "0.75rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" }}>
+                                            <strong style={{ fontSize: "0.82rem", color: "#fafafa" }}>Driving License</strong>
+                                            <button
+                                                type="button"
+                                                className="vf-choose-btn"
+                                                style={{ padding: "0.28rem 0.62rem", fontSize: "0.72rem" }}
+                                                onClick={() => setPreviewDoc({
+                                                    url: verification.drivingLicense.url,
+                                                    title: "Driving License",
+                                                    fileName: verification.drivingLicense.fileName || "",
+                                                })}
+                                            >
+                                                <LuEye size={13} /> View
+                                            </button>
+                                        </div>
+                                        <img
+                                            src={getDocPreviewUrl(verification.drivingLicense.url, verification.drivingLicense.fileName, 1)}
+                                            alt="Driving License"
+                                            onClick={() => setPreviewDoc({
+                                                url: verification.drivingLicense.url,
+                                                title: "Driving License",
+                                                fileName: verification.drivingLicense.fileName || "",
+                                            })}
+                                            style={{ width: "100%", height: "120px", objectFit: "cover", borderRadius: "0.5rem", cursor: "pointer", border: "1px solid rgba(255,255,255,0.08)" }}
+                                        />
+                                    </div>
+                                )}
+
+                                {(verification?.vehicles || []).map((v, idx) => {
+                                    const vLabel = v.vehicle_id?.make
+                                        ? `${v.vehicle_id.make} ${v.vehicle_id.model}`
+                                        : `Vehicle ${idx + 1}`;
+                                    const items = [
+                                        v.rc?.url ? { title: `${vLabel} · RC`, url: v.rc.url, fileName: v.rc.fileName || "" } : null,
+                                        v.photos?.front?.url ? { title: `${vLabel} · Front`, url: v.photos.front.url, fileName: "" } : null,
+                                        v.photos?.side?.url ? { title: `${vLabel} · Side`, url: v.photos.side.url, fileName: "" } : null,
+                                        v.photos?.rear?.url ? { title: `${vLabel} · Rear`, url: v.photos.rear.url, fileName: "" } : null,
+                                    ].filter(Boolean);
+                                    return items.map((doc) => (
+                                        <div key={`${idx}-${doc.title}`} style={{ border: "1px solid rgba(255,255,255,0.09)", borderRadius: "0.8rem", background: "rgba(255,255,255,0.02)", padding: "0.75rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem" }}>
+                                                <strong style={{ fontSize: "0.82rem", color: "#fafafa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.title}</strong>
+                                                <button
+                                                    type="button"
+                                                    className="vf-choose-btn"
+                                                    style={{ padding: "0.28rem 0.62rem", fontSize: "0.72rem", flexShrink: 0 }}
+                                                    onClick={() => setPreviewDoc(doc)}
+                                                >
+                                                    <LuEye size={13} /> View
+                                                </button>
+                                            </div>
+                                            <img
+                                                src={getDocPreviewUrl(doc.url, doc.fileName, 1)}
+                                                alt={doc.title}
+                                                onClick={() => setPreviewDoc(doc)}
+                                                style={{ width: "100%", height: "120px", objectFit: "cover", borderRadius: "0.5rem", cursor: "pointer", border: "1px solid rgba(255,255,255,0.08)" }}
+                                            />
+                                        </div>
+                                    ));
+                                })}
+                            </div>
+                        </section>
+
                         {infoSections}
                     </div>
                 )}
             </div>
+
+            {previewDoc && (
+                <DocPreviewModal
+                    url={previewDoc.url}
+                    title={previewDoc.title}
+                    fileName={previewDoc.fileName}
+                    onClose={() => setPreviewDoc(null)}
+                />
+            )}
         </div>
     );
 };
