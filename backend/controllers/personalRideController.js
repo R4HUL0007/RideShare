@@ -531,6 +531,47 @@ async function finalizePersonalCompletion(doc, method, { io, users } = {}) {
     emitToUser(io, users, doc.driver_id, "ride_completed", { id: idStr(doc._id), earnings: netEarnings });
     await createNotification({ io, users, userId: doc.passenger_id, type: "ride", title: "Ride completed", message: `Your trip is complete. Pay ₹${finalFare} via UPI to finish.`, link: { tab: "requestRide" } });
     if (io) io.emit("personal_ride:update", { at: Date.now() });
+
+    // Send personal ride completion emails to passenger & driver (non-blocking).
+    try {
+        const { sendRideCompletedEmail } = require("../utils/emailService");
+        const startedMs = doc.startedAt ? new Date(doc.startedAt).getTime() : null;
+        const durationMin = startedMs ? Math.max(1, Math.round((Date.now() - startedMs) / 60000)) : null;
+        const ids = [doc.passenger_id, doc.driver_id].filter(Boolean);
+        const partyDocs = await User.find({ _id: { $in: ids } }).select("email name").lean();
+        const byId = new Map(partyDocs.map((u) => [u._id.toString(), u]));
+        const paxUser = byId.get(idStr(doc.passenger_id));
+        const drvUser = byId.get(idStr(doc.driver_id));
+        if (paxUser?.email) {
+            sendRideCompletedEmail({
+                to: paxUser.email,
+                name: paxUser.name,
+                role: "passenger",
+                source: doc.pickup?.address,
+                destination: doc.destination?.address,
+                fare: finalFare,
+                distanceKm: billedKm,
+                durationMin,
+                rideType: "Personal Ride",
+                paymentPending: finalFare > 0 && doc.paymentStatus !== "paid",
+            }).catch(() => {});
+        }
+        if (drvUser?.email) {
+            sendRideCompletedEmail({
+                to: drvUser.email,
+                name: drvUser.name,
+                role: "driver",
+                source: doc.pickup?.address,
+                destination: doc.destination?.address,
+                fare: netEarnings,
+                distanceKm: billedKm,
+                durationMin,
+                rideType: "Personal Ride",
+                paymentPending: finalFare > 0 && doc.paymentStatus !== "paid",
+            }).catch(() => {});
+        }
+    } catch { /* non-fatal */ }
+
     return finalFare;
 }
 

@@ -181,6 +181,22 @@
   padding: 0.15rem 0.4rem; border-radius: 0.4rem;
 }
 
+.pf-toggle-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  white-space: nowrap;
+}
+
 /* -------- Phone verification (WhatsApp OTP) -------- */
 .pf-phone-inline-btns,
 .pf-phone-edit-actions {

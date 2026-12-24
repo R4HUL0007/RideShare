@@ -238,6 +238,20 @@ exports.decideVerification = async (req, res) => {
         // Audit log.
         await writeAudit(req, `verification.${decision}`, { targetType: "verification", target_id: doc._id, details: { userId: doc.user_id, remarks: doc.adminRemarks } });
 
+        // Send verification decision email (non-blocking, always delivered).
+        try {
+            const { sendVerificationEmail } = require("../utils/emailService");
+            const driverUser = await User.findById(doc.user_id).select("email name").lean();
+            if (driverUser?.email) {
+                sendVerificationEmail({
+                    to: driverUser.email,
+                    name: driverUser.name,
+                    decision,
+                    remarks: doc.adminRemarks,
+                }).catch(() => {});
+            }
+        } catch { /* non-fatal */ }
+
         res.status(200).json({
             message: isReverify ? "Verification cleared — driver notified to re-verify." : `Verification ${nextStatus}.`,
             verification: { _id: doc._id, status: doc.status },

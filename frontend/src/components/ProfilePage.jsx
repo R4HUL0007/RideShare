@@ -71,19 +71,29 @@ const StatBox = ({ icon, label, value, sub, accent }) => (
     </div>
 );
 
-const Toggle = ({ checked, onChange, label, desc, disabled }) => (
+const Toggle = ({ checked, onChange, label, desc, disabled, locked }) => (
     <div className="pf-toggle-row">
         <div className="pf-toggle-text">
             <span className="pf-toggle-label">{label}</span>
             {desc && <span className="pf-toggle-desc">{desc}</span>}
         </div>
-        <button
-            type="button" role="switch" aria-checked={checked} aria-label={label}
-            className={`pf-switch${checked ? " on" : ""}`}
-            onClick={() => !disabled && onChange(!checked)} disabled={disabled}
-        >
-            <span className="pf-switch-knob" />
-        </button>
+        {locked ? (
+            <span className="pf-toggle-locked" title="Required account and ride emails cannot be turned off">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                Always on
+            </span>
+        ) : (
+            <button
+                type="button" role="switch" aria-checked={checked} aria-label={label}
+                className={`pf-switch${checked ? " on" : ""}`}
+                onClick={() => !disabled && onChange(!checked)} disabled={disabled}
+            >
+                <span className="pf-switch-knob" />
+            </button>
+        )}
     </div>
 );
 
@@ -905,8 +915,8 @@ const ProfilePage = ({ onOpenSidebar, onUserUpdated, onNavigate }) => {
                         <div className="pf-card-head">
                             <h2 className="pf-card-title"><Svg size={16}>{I.bell}</Svg> Notification Settings</h2>
                         </div>
-                        <Toggle label="Email notifications" desc="Account and security emails" checked={prefs.email} disabled={savingPrefs} onChange={(v) => togglePref("email", v)} />
-                        <Toggle label="Ride updates" desc="Bookings, cancellations, completions" checked={prefs.rideUpdates} disabled={savingPrefs} onChange={(v) => togglePref("rideUpdates", v)} />
+                        <Toggle label="Email notifications" desc="Welcome, security & verification emails" checked={true} locked />
+                        <Toggle label="Ride updates" desc="Bookings, cancellations & trip receipts" checked={true} locked />
                         <Toggle label="Promotions" desc="Offers and product news" checked={prefs.promotions} disabled={savingPrefs} onChange={(v) => togglePref("promotions", v)} />
                     </section>
 

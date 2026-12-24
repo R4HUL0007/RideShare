@@ -201,6 +201,60 @@ async function finalizeCompletion(ride, { method, endLocation, actorId, io, user
         console.error("driver completion notify failed:", e.message);
     }
 
+    // Send ride completion emails to driver and passengers (non-blocking).
+    try {
+        const User = require("../models/User");
+        const { sendRideCompletedEmail } = require("./emailService");
+        const driverId = claimed.user_id ? (claimed.user_id._id ? claimed.user_id._id.toString() : claimed.user_id.toString()) : null;
+        const paxEntries = (claimed.passengers || [])
+            .map((p) => ({
+                id: p && p.user_id ? (p.user_id._id ? p.user_id._id.toString() : p.user_id.toString()) : null,
+                fareAmount: Number(p?.fareAmount) || 0,
+                paid: p?.paymentStatus === "paid",
+            }))
+            .filter((p) => p.id);
+        const allIds = [...new Set([driverId, ...paxEntries.map((p) => p.id)].filter(Boolean))];
+        if (allIds.length) {
+            const usersDocs = await User.find({ _id: { $in: allIds } }).select("email name").lean();
+            const byId = new Map(usersDocs.map((u) => [u._id.toString(), u]));
+            const distKm = Number(claimed.tracking?.distanceKm) || Number(claimed.route?.distanceKm) || null;
+            if (driverId && byId.get(driverId)?.email) {
+                const du = byId.get(driverId);
+                const totalFare = paxEntries.reduce((sum, p) => sum + p.fareAmount, 0);
+                sendRideCompletedEmail({
+                    to: du.email,
+                    name: du.name,
+                    role: "driver",
+                    source: claimed.source,
+                    destination: claimed.destination,
+                    fare: totalFare,
+                    distanceKm: distKm,
+                    durationMin,
+                    rideType: "Carpool",
+                    paymentPending: pendingPay > 0,
+                }).catch(() => {});
+            }
+            for (const p of paxEntries) {
+                const pu = byId.get(p.id);
+                if (!pu?.email) continue;
+                sendRideCompletedEmail({
+                    to: pu.email,
+                    name: pu.name,
+                    role: "passenger",
+                    source: claimed.source,
+                    destination: claimed.destination,
+                    fare: p.fareAmount,
+                    distanceKm: distKm,
+                    durationMin,
+                    rideType: "Carpool",
+                    paymentPending: p.fareAmount > 0 && !p.paid,
+                }).catch(() => {});
+            }
+        }
+    } catch (e) {
+        console.error("ride completion email failed:", e.message);
+    }
+
     return { durationMin };
 }
 

@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const PendingSignup = require("../models/PendingSignup");
-const { sendOTPEmail } = require("../utils/emailService");
+const { sendOTPEmail, sendWelcomeEmail } = require("../utils/emailService");
 const { isSafeHttpUrl } = require("../utils/sanitize");
 const { isApitxtEnabled, sendApitxtOtp } = require("../config/apitxt");
 const { isMessageCentralEnabled, sendMcOtp, validateMcOtp } = require("../config/messageCentral");
@@ -235,6 +235,9 @@ exports.verifyOTP = async (req, res) => {
             });
             await PendingSignup.deleteOne({ _id: pending._id });
 
+            // Fire-and-forget welcome email (never blocks account activation).
+            sendWelcomeEmail({ to: user.email, name: user.name, role: user.role }).catch(() => {});
+
             return issueSession(req, res, user, "Email verified successfully!");
         }
 
@@ -276,6 +279,9 @@ exports.verifyOTP = async (req, res) => {
                 $unset: { otp: "", otpExpiry: "", otpAttempts: "" }
             }
         );
+
+        // Fire-and-forget welcome email (never blocks account activation).
+        sendWelcomeEmail({ to: user.email, name: user.name, role: user.role }).catch(() => {});
 
         // Issue the session (access + rotating refresh cookies).
         return issueSession(req, res, user, "Email verified successfully!");
@@ -1069,20 +1075,27 @@ exports.changePassword = async (req, res) => {
 };
 
 // Update notification preferences.
+// Essential email notifications (account, security, verification, ride updates)
+// are always locked ON and cannot be disabled by the user.
 exports.updateNotificationPrefs = async (req, res) => {
-    const { email, rideUpdates, promotions } = req.body;
+    const { promotions } = req.body || {};
 
     try {
-        const prefs = {};
-        if (typeof email === "boolean") prefs["notificationPrefs.email"] = email;
-        if (typeof rideUpdates === "boolean") prefs["notificationPrefs.rideUpdates"] = rideUpdates;
+        const prefs = {
+            "notificationPrefs.email": true,
+            "notificationPrefs.rideUpdates": true,
+        };
         if (typeof promotions === "boolean") prefs["notificationPrefs.promotions"] = promotions;
 
         const user = await User.findByIdAndUpdate(req.user.id, { $set: prefs }, { new: true }).select("-password");
 
         res.json({
             message: "Preferences updated",
-            notificationPrefs: user.notificationPrefs,
+            notificationPrefs: {
+                email: true,
+                rideUpdates: true,
+                promotions: Boolean(user?.notificationPrefs?.promotions),
+            },
         });
     } catch (error) {
         console.error("Error in updateNotificationPrefs:", error);
