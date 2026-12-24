@@ -20,6 +20,7 @@ import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../utils/constants";
 import GlassFolderUpload from "./GlassFolderUpload";
 import DocPreviewModal from "./DocPreviewModal";
+import VerifiedShield3D from "./VerifiedShield3D";
 import { getDocPreviewUrl } from "../utils/docUrl";
 import "../styles/verification.css";
 
@@ -370,13 +371,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                 ) : (
                     <div className="vf-form">
                         {status === "approved" && (
-                            <div className="vf-approved-msg">
-                                <span><LuCircleCheck size={22} color="#34d399" /></span>
-                                <div>
-                                    <strong>You're verified!</strong>
-                                    <p>You can publish rides and passengers see a verified badge on your profile.</p>
-                                </div>
-                            </div>
+                            <VerifiedShield3D variant="hero" verifiedAt={verification?.reviewedAt} />
                         )}
                         {status === "pending" && (
                             <div className="vf-pending-msg">

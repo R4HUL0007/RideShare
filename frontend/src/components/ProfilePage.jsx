@@ -18,6 +18,7 @@ import { getMyImpact } from "../services/sustainabilityService";
 import PwaStatus from "./pwa/PwaStatus";
 import { getPasswordStrength } from "../utils/registerValidation";
 import ThemedSelect from "./ThemedSelect";
+import VerifiedShield3D from "./VerifiedShield3D";
 import "../styles/profile.css";
 import "../styles/reviews.css";
 
@@ -567,6 +568,7 @@ const ProfilePage = ({ onOpenSidebar, onUserUpdated, onNavigate }) => {
                         </div>
                         <p className="pf-username">@{profile.username}</p>
                         <div className="pf-verify-chips">
+                            {idVerified && <VerifiedShield3D variant="badge" />}
                             {emailVerified && <span className="pf-vchip green"><Svg size={12}>{I.checkC}</Svg> Email Verified</span>}
                             {phoneVerified && <span className="pf-vchip blue"><Svg size={12}>{I.checkC}</Svg> Phone Verified</span>}
                             {universityVerified && <span className="pf-vchip amber"><Svg size={12}>{I.checkC}</Svg> University Verified</span>}
