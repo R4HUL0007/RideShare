@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { toast } from "react-toastify";
+import { LuTicket, LuCircleCheck, LuCar } from "react-icons/lu";
 import { getVerification, checkIn, verifyCode, reportNoShow } from "../services/checkinService";
+import HolographicOtpCard from "./HolographicOtpCard";
 import "../styles/verifyride.css";
 
 /**
@@ -87,9 +89,11 @@ const RideVerificationPanel = ({ rideId, trackingState, isDriver, onVerifiedChan
         return (
             <div className="vr-panel">
                 <div className="vr-head">
-                    <span className="vr-title">🎫 Boarding verification</span>
+                    <span className="vr-title" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <LuTicket size={15} /> Boarding verification
+                    </span>
                     {data.boardingVerified
-                        ? <span className="vr-pill ok">Verified ✅</span>
+                        ? <span className="vr-pill ok">Verified</span>
                         : data.checkedIn ? <span className="vr-pill warn">Checked in</span>
                             : <span className="vr-pill">Not checked in</span>}
                 </div>
@@ -98,19 +102,18 @@ const RideVerificationPanel = ({ rideId, trackingState, isDriver, onVerifiedChan
                     <>
                         <p className="vr-hint">
                             {data.checkedIn
-                                ? "You're checked in. Read out this code to your driver — they'll enter it to confirm you've boarded."
-                                : "Tap Check In when your driver arrives, then share the code below so they can confirm your boarding."}
+                                ? "You're checked in. Share this code with your driver at pickup."
+                                : "Tap Check In when your driver arrives, then share your boarding pass OTP."}
                         </p>
-                        <div className="vr-code-label">Your boarding OTP</div>
-                        <div className="vr-code" aria-label={`Boarding code ${data.code}`}>
-                            {String(data.code || "").split("").map((ch, i) => (
-                                <span key={i} className="vr-code-cell">{ch}</span>
-                            ))}
-                        </div>
-                        <p className="vr-hint vr-hint-sub">🔒 Only share this code with your driver in person. Never share it over chat or calls.</p>
+                        <HolographicOtpCard
+                            code={data.code}
+                            title="RIDEXSHARE · BOARDING PASS"
+                            subtitle="Share only with your driver in person"
+                            statusLabel={data.checkedIn ? "Checked In" : "Ready"}
+                        />
                         {!data.checkedIn && (
                             <button className="vr-btn" onClick={doCheckIn} disabled={busy}>
-                                {busy ? "Checking in…" : "✅ Check In"}
+                                {busy ? "Checking in…" : "Check In"}
                             </button>
                         )}
                         <button className="vr-btn ghost" onClick={() => doNoShow()}>Driver didn't arrive?</button>
@@ -118,10 +121,14 @@ const RideVerificationPanel = ({ rideId, trackingState, isDriver, onVerifiedChan
                 )}
 
                 {data.boardingVerified && !started && (
-                    <p className="vr-ok-msg">✅ You're verified. Enjoy your ride!</p>
+                    <p className="vr-ok-msg" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <LuCircleCheck size={16} color="#34d399" /> You're verified. Enjoy your ride!
+                    </p>
                 )}
                 {started && (
-                    <p className="vr-ok-msg">🚗 Ride in progress. You'll confirm drop-off when it ends.</p>
+                    <p className="vr-ok-msg" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <LuCar size={16} color="#34d399" /> Ride in progress.
+                    </p>
                 )}
             </div>
         );
@@ -133,7 +140,9 @@ const RideVerificationPanel = ({ rideId, trackingState, isDriver, onVerifiedChan
     return (
         <div className="vr-panel">
             <div className="vr-head">
-                <span className="vr-title">🎫 Verify boarding</span>
+                <span className="vr-title" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuTicket size={15} /> Verify boarding
+                </span>
                 <span className="vr-pill ok">{data.verifiedCount}/{pax.length} verified</span>
             </div>
 

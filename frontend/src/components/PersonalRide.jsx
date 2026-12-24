@@ -9,6 +9,7 @@ import LocationSearchBox from "./maps/LocationSearchBox";
 import CurrentLocationButton from "./maps/CurrentLocationButton";
 import LiveRideMap from "./maps/LiveRideMap";
 import PhoneVerifyBanner from "./PhoneVerifyBanner";
+import HolographicOtpCard from "./HolographicOtpCard";
 import usePhoneGate from "../utils/usePhoneGate";
 import {
     estimatePersonalRide, createPersonalRide, myActivePersonalRide,
@@ -402,10 +403,12 @@ const PersonalRideInner = ({ onOpenSidebar, onNavigate }) => {
 
                             {/* OTP — passenger shares with driver to start */}
                             {status === "DRIVER_ASSIGNED" && active.otp?.code && (
-                                <div className="pr-otp">
-                                    <span className="pr-otp-label">Share this OTP with your driver to start</span>
-                                    <div className="pr-otp-code">{active.otp.code.split("").map((d, i) => <span key={i}>{d}</span>)}</div>
-                                </div>
+                                <HolographicOtpCard
+                                    code={active.otp.code}
+                                    title="PICKUP BOARDING PASS"
+                                    subtitle="Share with your driver to start the trip"
+                                    statusLabel="Driver Arrived"
+                                />
                             )}
                             {status === "DRIVER_ASSIGNED" && !active.otp?.code && (
                                 <p className="rrq-note">Your driver is on the way. An OTP will appear here when they arrive.</p>
