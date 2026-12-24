@@ -12,6 +12,8 @@ import {
     LuArrowRight,
 } from "react-icons/lu";
 import { getMyImpact } from "../services/sustainabilityService";
+import TiltCard from "./TiltCard";
+import CountUp from "./CountUp";
 import "../styles/sustainability.css";
 
 const kg = (n) => `${(n ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kg`;
@@ -28,14 +30,14 @@ const fmtDelta = (cur, prev) => {
 };
 
 const ImpactCard = ({ icon, value, label, sub, accent }) => (
-    <div className="su-card su-rise">
+    <TiltCard maxTilt={5} className="su-card su-rise">
         <span className={`su-card-icon accent-${accent || "green"}`}>{icon}</span>
         <div className="su-card-body">
             <div className="su-card-value">{value}</div>
             <div className="su-card-label">{label}</div>
             {sub && <div className="su-card-sub">{sub}</div>}
         </div>
-    </div>
+    </TiltCard>
 );
 
 const TrendBar = ({ label, value, max, unit }) => {
@@ -89,9 +91,18 @@ const Sustainability = ({ onOpenSidebar }) => {
 
             {/* Hero insight */}
             <div className="su-hero su-rise">
-                <div className="su-hero-badge"><LuTrees size={24} /></div>
+                <div className="su-eco-stage" aria-hidden="true">
+                    <span className="su-eco-aura" />
+                    <span className="su-eco-orbit su-eco-orbit-1" />
+                    <span className="su-eco-orbit su-eco-orbit-2" />
+                    <div className="su-hero-badge">
+                        <LuTrees size={30} className="su-eco-tree" />
+                    </div>
+                </div>
                 <div className="su-hero-text">
-                    <div className="su-hero-big">{loading ? "—" : kg(t.co2SavedKg)}</div>
+                    <div className="su-hero-big">
+                        {loading ? "—" : <CountUp value={t.co2SavedKg ?? 0} decimals={1} suffix=" kg" />}
+                    </div>
                     <div className="su-hero-label">CO₂ emissions avoided</div>
                     {data?.insight && <p className="su-hero-insight">{data.insight}</p>}
                     <button className="su-hero-btn" onClick={scrollToBreakdown}>
@@ -102,11 +113,11 @@ const Sustainability = ({ onOpenSidebar }) => {
 
             {/* Headline cards */}
             <div className="su-cards">
-                <ImpactCard accent="green" icon={<LuLeaf size={18} />} value={loading ? "—" : kg(t.co2SavedKg)} label="CO₂ Saved" sub={loading ? "" : fmtDelta(tm.co2SavedKg, lm.co2SavedKg)} />
-                <ImpactCard accent="amber" icon={<LuFuel size={18} />} value={loading ? "—" : litres(t.fuelSavedL)} label="Fuel Saved" sub={loading ? "" : fmtDelta(tm.fuelSavedL, lm.fuelSavedL)} />
-                <ImpactCard accent="blue" icon={<LuCar size={18} />} value={loading ? "—" : (t.sharedTrips ?? 0)} label="Shared Trips" sub={loading ? "" : fmtDelta(tm.sharedTrips, lm.sharedTrips)} />
-                <ImpactCard accent="blue" icon={<LuNavigation size={18} />} value={loading ? "—" : km(t.sharedDistanceKm)} label="Distance Shared" sub={loading ? "" : fmtDelta(tm.sharedDistanceKm, lm.sharedDistanceKm)} />
-                <ImpactCard accent="green" icon={<LuTrees size={18} />} value={loading ? "—" : treeWhole} label="Trees Equivalent" sub={`≈ ${t.treeEquivalent ?? 0} trees/yr`} />
+                <ImpactCard accent="green" icon={<LuLeaf size={18} />} value={loading ? "—" : <CountUp value={t.co2SavedKg ?? 0} decimals={1} suffix=" kg" />} label="CO₂ Saved" sub={loading ? "" : fmtDelta(tm.co2SavedKg, lm.co2SavedKg)} />
+                <ImpactCard accent="amber" icon={<LuFuel size={18} />} value={loading ? "—" : <CountUp value={t.fuelSavedL ?? 0} decimals={1} suffix=" L" />} label="Fuel Saved" sub={loading ? "" : fmtDelta(tm.fuelSavedL, lm.fuelSavedL)} />
+                <ImpactCard accent="blue" icon={<LuCar size={18} />} value={loading ? "—" : <CountUp value={t.sharedTrips ?? 0} />} label="Shared Trips" sub={loading ? "" : fmtDelta(tm.sharedTrips, lm.sharedTrips)} />
+                <ImpactCard accent="blue" icon={<LuNavigation size={18} />} value={loading ? "—" : <CountUp value={t.sharedDistanceKm ?? 0} decimals={1} suffix=" km" />} label="Distance Shared" sub={loading ? "" : fmtDelta(tm.sharedDistanceKm, lm.sharedDistanceKm)} />
+                <ImpactCard accent="green" icon={<LuTrees size={18} />} value={loading ? "—" : <CountUp value={treeWhole} />} label="Trees Equivalent" sub={`≈ ${t.treeEquivalent ?? 0} trees/yr`} />
             </div>
 
             {/* Monthly trend */}

@@ -7,6 +7,7 @@ import { DARK_MAP_STYLE } from "../config/googleMapsConfig";
 import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import LiveRideMap from "./maps/LiveRideMap";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import "../styles/myRides.css";
 
 const ReviewModal = lazy(() => import("./ReviewModal"));
@@ -164,7 +165,7 @@ function RideCard({ ride, status, onView, onViewRoute, onComplete, onCancel, onT
     const total = booked + remaining;
     const paxCount = (ride.passengers || []).length;
     return (
-        <article className="mr-card">
+        <TiltCard as="article" maxTilt={4} className="mr-card">
             <div className="mr-card-mapwrap"><MiniRouteMap ride={ride} /></div>
             <div className="mr-card-body">
                 <div className="mr-card-top">
@@ -209,7 +210,7 @@ function RideCard({ ride, status, onView, onViewRoute, onComplete, onCancel, onT
                     )}
                 </div>
             </div>
-        </article>
+        </TiltCard>
     );
 }
 

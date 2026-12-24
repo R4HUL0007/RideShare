@@ -127,19 +127,27 @@
 .mr-card-vehicle.lg { font-size: 1.05rem; }
 
 /* badges */
-.mr-badge { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.25rem 0.55rem; border-radius: 999px; border: 1px solid transparent; }
+.mr-badge { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.32rem; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.25rem 0.55rem; border-radius: 999px; border: 1px solid transparent; }
 .mr-badge.active { background: rgba(5, 150, 105, 0.18); color: #6ee7b7; border-color: rgba(5,150,105,0.35); }
+.mr-badge.active::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,0.7); animation: mr-beacon 2s infinite; }
 .mr-badge.upcoming { background: rgba(37, 99, 235, 0.18); color: #93c5fd; border-color: rgba(37,99,235,0.35); }
 .mr-badge.completed { background: rgba(156, 163, 175, 0.18); color: #d1d5db; border-color: rgba(156,163,175,0.3); }
 .mr-badge.cancelled { background: rgba(244, 63, 94, 0.16); color: #fca5a5; border-color: rgba(244,63,94,0.35); }
+@keyframes mr-beacon { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.65); } 70% { box-shadow: 0 0 0 7px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
 
 /* route */
 .mr-route { display: flex; flex-direction: column; }
 .mr-route-line { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
-.mr-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.mr-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .mr-dot.pickup { background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
 .mr-dot.drop { background: #EF4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
-.mr-route-conn { width: 2px; height: 13px; margin-left: 4px; background: rgba(255,255,255,0.16); }
+.mr-card:hover .mr-dot.pickup { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(16,185,129,0.25); }
+.mr-card:hover .mr-dot.drop { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(239,68,68,0.25); }
+.mr-route-conn { position: relative; width: 2px; height: 14px; margin-left: 4px; background: rgba(255,255,255,0.16); overflow: hidden; border-radius: 2px; }
+.mr-route-conn::after { content: ""; position: absolute; left: 0; top: -100%; width: 100%; height: 100%; background: linear-gradient(180deg, transparent, #34d399, #ffffff, transparent); opacity: 0; transition: opacity 0.2s ease; }
+.mr-card:hover .mr-route-conn::after { opacity: 1; animation: mr-route-flow 1.2s ease-in-out infinite; }
+@keyframes mr-route-flow { 0% { top: -100%; } 100% { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .mr-badge.active::before, .mr-card:hover .mr-route-conn::after { animation: none; } }
 .mr-route-text { font-size: 0.85rem; color: var(--mr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* meta */

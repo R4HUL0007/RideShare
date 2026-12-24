@@ -13,9 +13,22 @@
 @keyframes su-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* Hero */
-.su-hero { position: relative; overflow: hidden; margin: 1.3rem clamp(1rem, 3vw, 1.5rem); padding: 1.6rem; border-radius: 1.2rem; border: 1px solid rgba(255,255,255,0.08); background: radial-gradient(130% 130% at 0% 0%, #14201a 0%, #111113 55%, #0d0d0f 100%); display: flex; align-items: center; gap: 1.2rem; }
+.su-hero { position: relative; overflow: hidden; margin: 1.3rem clamp(1rem, 3vw, 1.5rem); padding: 1.6rem; border-radius: 1.2rem; border: 1px solid rgba(52,211,153,0.16); background: radial-gradient(130% 130% at 0% 0%, #14241c 0%, #111113 55%, #0d0d0f 100%); display: flex; align-items: center; gap: 1.4rem; }
 .su-hero-art { position: absolute; right: 0; top: 0; height: 100%; width: 55%; z-index: 0; pointer-events: none; }
-.su-hero-badge { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 86px; height: 86px; flex-shrink: 0; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,0.22), rgba(16,185,129,0.06)); font-size: 2.8rem; }
+
+/* 3D Orbital Eco Ring */
+.su-eco-stage { position: relative; z-index: 1; width: 104px; height: 104px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; perspective: 600px; }
+.su-eco-aura { position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,0.28) 0%, transparent 72%); filter: blur(10px); animation: su-aura 3.6s ease-in-out infinite; }
+.su-eco-orbit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.su-eco-orbit-1 { border: 1.5px dashed rgba(52,211,153,0.45); transform: rotateX(62deg); animation: su-orbit-spin 11s linear infinite; }
+.su-eco-orbit-2 { inset: 6px; border: 1.5px solid transparent; border-top-color: #34d399; border-right-color: rgba(16,185,129,0.35); transform: rotateX(62deg) rotateY(24deg); animation: su-orbit-spin-rev 7s linear infinite; }
+.su-hero-badge { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(52,211,153,0.3), rgba(16,185,129,0.08)); border: 1px solid rgba(52,211,153,0.35); color: #6ee7b7; box-shadow: 0 10px 26px rgba(16,185,129,0.22), inset 0 1px 0 rgba(255,255,255,0.22); animation: su-float-3d 4.2s ease-in-out infinite; }
+.su-eco-tree { filter: drop-shadow(0 2px 8px rgba(52,211,153,0.45)); }
+
+@keyframes su-orbit-spin { from { transform: rotateX(62deg) rotateZ(0deg); } to { transform: rotateX(62deg) rotateZ(360deg); } }
+@keyframes su-orbit-spin-rev { from { transform: rotateX(62deg) rotateY(24deg) rotateZ(360deg); } to { transform: rotateX(62deg) rotateY(24deg) rotateZ(0deg); } }
+@keyframes su-float-3d { 0%, 100% { transform: translateY(0) rotateY(-8deg); } 50% { transform: translateY(-4px) rotateY(8deg); } }
+@keyframes su-aura { 0%, 100% { opacity: 0.65; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } }
 .su-hero-text { position: relative; z-index: 1; min-width: 0; }
 .su-hero-big { font-size: 2.2rem; font-weight: 900; line-height: 1; }
 .su-hero-label { font-size: 0.82rem; color: #9ca3af; margin-top: 0.3rem; }
@@ -55,7 +68,12 @@
 .su-trend-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.3rem; }
 .su-trend-val { font-weight: 700; color: #6ee7b7; }
 .su-trend-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
-.su-trend-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #059669, #34d399); transition: width 0.5s ease; }
+.su-trend-fill { position: relative; display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #059669, #34d399); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
+.su-trend-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent); transform: translateX(-100%); animation: su-bar-sheen 2.8s ease-in-out infinite; }
+@keyframes su-bar-sheen { 0% { transform: translateX(-100%); } 50%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .su-eco-orbit-1, .su-eco-orbit-2, .su-hero-badge, .su-eco-aura, .su-trend-fill::after { animation: none !important; }
+}
 
 .su-empty { margin: 1rem clamp(1rem, 3vw, 1.5rem); padding: 1.4rem; text-align: center; color: #9ca3af; font-size: 0.86rem; border: 1px dashed rgba(255,255,255,0.12); border-radius: 1rem; }
 

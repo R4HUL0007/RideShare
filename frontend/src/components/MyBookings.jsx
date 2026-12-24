@@ -7,6 +7,7 @@ import { DARK_MAP_STYLE } from "../config/googleMapsConfig";
 import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import LiveRideMap from "./maps/LiveRideMap";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import { getMyImpact } from "../services/sustainabilityService";
 import { payForRide, payRideCash } from "../services/paymentService";
 import "../styles/myBookings.css";
@@ -133,7 +134,7 @@ function BookingCard({ ride, status, seats, onView, onViewRoute, onTrack, onCanc
     const v = ride.vehicle_id || {};
     const trackable = status === "Confirmed" && hasCoords(ride.sourceCoords) && hasCoords(ride.destinationCoords);
     return (
-        <article className="mb-card">
+        <TiltCard as="article" maxTilt={4} className="mb-card">
             <div className="mb-card-mapwrap"><MiniRouteMap ride={ride} /></div>
 
             <div className="mb-card-body">
@@ -197,7 +198,7 @@ function BookingCard({ ride, status, seats, onView, onViewRoute, onTrack, onCanc
                     )}
                 </div>
             </div>
-        </article>
+        </TiltCard>
     );
 }
 
