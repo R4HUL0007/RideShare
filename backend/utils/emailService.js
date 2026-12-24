@@ -175,7 +175,7 @@ const obsidianEmailShell = ({
           <!-- Full-bleed Animated 3D Hero Banner (native Gmail GIF animation) -->
           <tr>
             <td style="padding:0; background-color:#09090b; border-bottom:1px solid #1f1f24;" align="center">
-              <img src="cid:${HERO_CID}" width="540" height="170" alt="${safe(heroAlt)}" style="display:block; width:100%; max-width:540px; height:auto; border:0;" />
+              <img src="cid:${HERO_CID}" width="540" height="216" alt="${safe(heroAlt)}" style="display:block; width:100%; max-width:540px; height:auto; border:0;" />
             </td>
           </tr>` : ""}
 
