@@ -47,12 +47,22 @@ const deliver = async (options) => {
 // depending on an external URL.
 const LOGO_PATH = path.join(__dirname, "..", "assets", "logo-email.png");
 const LOGO_CID = "ridexshare-logo";
+const HERO_CID = "ridexshare-hero";
+const EMAIL_ASSETS_DIR = path.join(__dirname, "..", "assets", "email");
+
 const logoAttachment = {
     filename: "ridexshare.png",
     path: LOGO_PATH,
     cid: LOGO_CID,
     contentType: "image/png",
 };
+
+const heroAttachment = (filename) => ({
+    filename,
+    path: path.join(EMAIL_ASSETS_DIR, filename),
+    cid: HERO_CID,
+    contentType: "image/gif",
+});
 
 const safe = (s) =>
     String(s ?? "")
@@ -83,6 +93,8 @@ const obsidianEmailShell = ({
     bodyHtml = "",
     ctaLabel = "",
     ctaUrl = "",
+    heroGif = false,
+    heroAlt = "RidexShare animation",
     footerNote = "This is an essential RidexShare account notification.",
 }) => {
     const t = TONES[tone] || TONES.emerald;
@@ -133,7 +145,7 @@ const obsidianEmailShell = ({
 
           <!-- Brand Header -->
           <tr>
-            <td style="padding:24px 28px 18px 28px; border-bottom:1px solid #1f1f24;">
+            <td style="padding:20px 28px 16px 28px; border-bottom:1px solid #1f1f24;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="left" valign="middle">
@@ -158,6 +170,14 @@ const obsidianEmailShell = ({
               </table>
             </td>
           </tr>
+
+          ${heroGif ? `
+          <!-- Full-bleed Animated 3D Hero Banner (native Gmail GIF animation) -->
+          <tr>
+            <td style="padding:0; background-color:#09090b; border-bottom:1px solid #1f1f24;" align="center">
+              <img src="cid:${HERO_CID}" width="540" height="170" alt="${safe(heroAlt)}" style="display:block; width:100%; max-width:540px; height:auto; border:0;" />
+            </td>
+          </tr>` : ""}
 
           <!-- Title & Intro -->
           <tr>
@@ -227,6 +247,8 @@ const sendOTPEmail = async (email, otp, purpose = "verification") => {
         const htmlContent = obsidianEmailShell({
             badge: isVerify ? "Email OTP" : "Password Reset",
             tone: isVerify ? "emerald" : "indigo",
+            heroGif: true,
+            heroAlt: "RidexShare Security Vault",
             heading: isVerify ? "Verify your university email" : "Reset your password",
             subheading: isVerify
                 ? "Enter this 6-digit code in RidexShare to activate your verified campus account."
@@ -241,7 +263,7 @@ const sendOTPEmail = async (email, otp, purpose = "verification") => {
             subject,
             text: textContent,
             html: htmlContent,
-            attachments: [logoAttachment],
+            attachments: [logoAttachment, heroAttachment("hero-otp.gif")],
             headers: {
                 "X-Entity-Ref-ID": "ridexshare-otp",
             },
@@ -291,6 +313,8 @@ const sendWelcomeEmail = async ({ to, name, role }) => {
     const htmlContent = obsidianEmailShell({
         badge: "Welcome",
         tone: "emerald",
+        heroGif: true,
+        heroAlt: "Welcome to RidexShare",
         heading: `Welcome aboard, ${firstName}`,
         subheading: `Your verified ${roleLabel} account is now active on RidexShare. You're all set to travel smarter, safer, and greener across campus.`,
         bodyHtml,
@@ -305,7 +329,7 @@ const sendWelcomeEmail = async ({ to, name, role }) => {
             subject: `Welcome to RidexShare, ${(name || "Rider").split(" ")[0]}!`,
             text: `Welcome to RidexShare, ${name || "Rider"}!\n\nYour verified campus account is active. Open ${APP_URL}/dashboard to find a shared ride, offer seats, or request a personal ride.\n\n— RidexShare`,
             html: htmlContent,
-            attachments: [logoAttachment],
+            attachments: [logoAttachment, heroAttachment("hero-welcome.gif")],
         });
         console.log(`✅ Welcome email sent to ${to}`);
         return true;
@@ -366,6 +390,8 @@ const sendVerificationEmail = async ({ to, name, decision, remarks = "" }) => {
     const htmlContent = obsidianEmailShell({
         badge,
         tone,
+        heroGif: true,
+        heroAlt: isApproved ? "Driver Verified Shield" : "Verification Action Required",
         heading,
         subheading,
         bodyHtml,
@@ -386,7 +412,7 @@ const sendVerificationEmail = async ({ to, name, decision, remarks = "" }) => {
             subject,
             text: `${heading}\n\n${subheading}${remarks ? `\n\nReason: ${remarks}` : ""}\n\nOpen: ${isApproved ? `${APP_URL}/create-ride` : `${APP_URL}/verification`}\n\n— RidexShare`,
             html: htmlContent,
-            attachments: [logoAttachment],
+            attachments: [logoAttachment, heroAttachment(isApproved ? "hero-verified.gif" : "hero-reverify.gif")],
         });
         console.log(`✅ Verification (${decision}) email sent to ${to}`);
         return true;
@@ -475,6 +501,8 @@ const sendRideCompletedEmail = async ({
     const htmlContent = obsidianEmailShell({
         badge: `${rideType} Completed`,
         tone: "emerald",
+        heroGif: true,
+        heroAlt: "RidexShare Route Completed",
         heading: isDriver ? `Trip completed, ${firstName}` : `Hope you had a great ride, ${firstName}`,
         subheading: isDriver
             ? "Your ride has been marked completed. Here's your trip summary and earnings overview."
@@ -491,7 +519,7 @@ const sendRideCompletedEmail = async ({
             subject: `Ride Completed: ${source || "Pickup"} → ${destination || "Destination"} — RidexShare`,
             text: `Hi ${name || "Rider"},\n\nYour ${rideType} from ${source || "Pickup"} to ${destination || "Destination"} is completed.\n${fareLabel}: ${fareVal} | Distance: ${distVal} | Duration: ${durVal}\n\nOpen RidexShare: ${APP_URL}/my-bookings\n\n— RidexShare`,
             html: htmlContent,
-            attachments: [logoAttachment],
+            attachments: [logoAttachment, heroAttachment("hero-completed.gif")],
         });
         console.log(`✅ Ride completion email sent to ${to} (${role})`);
         return true;
