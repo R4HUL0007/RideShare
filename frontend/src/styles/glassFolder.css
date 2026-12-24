@@ -1,0 +1,439 @@
+/* ============================================================================
+   3D Glass Folder Upload (21st.dev glass-folder-cards inspired, obsidian theme)
+   ============================================================================ */
+.gf-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1.4rem 0.75rem 0.65rem;
+  user-select: none;
+}
+
+.gf-stage.gf-compact {
+  padding: 1.05rem 0.5rem 0.45rem;
+}
+
+.gf-hidden-input {
+  display: none;
+}
+
+.gf-folder {
+  position: relative;
+  width: 264px;
+  height: 184px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+}
+
+.gf-compact .gf-folder {
+  width: 236px;
+  height: 162px;
+}
+
+.gf-folder:focus-visible .gf-front {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 24px 44px -14px rgba(0, 0, 0, 0.85);
+}
+
+/* Soft ambient glow behind the glass folder */
+.gf-aura {
+  position: absolute;
+  inset: 14px 10px -10px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.14), rgba(52, 211, 153, 0.08) 52%, transparent 74%);
+  filter: blur(22px);
+  opacity: 0.55;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  pointer-events: none;
+}
+
+.gf-folder:hover .gf-aura,
+.gf-stage.is-drag .gf-aura,
+.gf-stage.is-uploading .gf-aura {
+  opacity: 0.95;
+  transform: scale(1.06);
+}
+
+.gf-stage.is-filled .gf-aura {
+  background: radial-gradient(circle at 50% 60%, rgba(52, 211, 153, 0.24), rgba(16, 185, 129, 0.08) 56%, transparent 74%);
+}
+
+/* Back plate + folder tab */
+.gf-back {
+  position: absolute;
+  inset: 18px 0 0;
+  border-radius: 18px 18px 20px 20px;
+  background: linear-gradient(160deg, #222229 0%, #141419 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 22px 40px -16px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.gf-tab {
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  width: 92px;
+  height: 18px;
+  border-radius: 11px 14px 0 0;
+  background: linear-gradient(180deg, #27272f 0%, #202027 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+}
+
+/* Inner peeking sheets that fan out on hover / drag / filled */
+.gf-sheets {
+  position: absolute;
+  inset: 16px 14px 16px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.gf-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.38s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.25s ease;
+  transform-origin: bottom center;
+  overflow: hidden;
+}
+
+.gf-sheet-1 {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(4px) scale(0.92);
+}
+
+.gf-sheet-2 {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(2px) scale(0.96);
+}
+
+.gf-sheet-3 {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px;
+  transform: translateY(0) scale(0.99);
+}
+
+.gf-folder:hover .gf-sheet-1,
+.gf-stage.is-drag .gf-sheet-1 {
+  transform: translateY(-22px) translateX(-10px) rotate(-6deg) scale(0.94);
+}
+
+.gf-folder:hover .gf-sheet-2,
+.gf-stage.is-drag .gf-sheet-2 {
+  transform: translateY(-26px) translateX(10px) rotate(5deg) scale(0.96);
+}
+
+.gf-folder:hover .gf-sheet-3,
+.gf-stage.is-drag .gf-sheet-3,
+.gf-stage.is-filled .gf-sheet-3 {
+  transform: translateY(-30px) scale(1);
+}
+
+.gf-stage.is-filled:hover .gf-sheet-3 {
+  transform: translateY(-38px) scale(1.02);
+}
+
+.gf-sheet-lines {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 6px;
+}
+
+.gf-sheet-lines span {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.gf-sheet-lines span:nth-child(1) { width: 58%; }
+.gf-sheet-lines span:nth-child(2) { width: 84%; opacity: 0.7; }
+.gf-sheet-lines span:nth-child(3) { width: 42%; opacity: 0.5; }
+
+.gf-sheet-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.gf-sheet-doc {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #f4f4f5;
+  font-size: 0.72rem;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.gf-sheet-doc span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Drop-in flying document animation during upload */
+.gf-drop-flyer {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 44px;
+  height: 52px;
+  margin-left: -22px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(212, 212, 216, 0.84));
+  color: #09090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(52, 211, 153, 0.45);
+  z-index: 3;
+  animation: gf-fly-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes gf-fly-in {
+  0%   { opacity: 0; transform: translateY(-34px) scale(0.86) rotate(-6deg); }
+  25%  { opacity: 1; transform: translateY(-10px) scale(1) rotate(2deg); }
+  85%  { opacity: 1; transform: translateY(38px) scale(0.88) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(52px) scale(0.75); }
+}
+
+/* Frosted smoked-glass front flap */
+.gf-front {
+  position: absolute;
+  inset: 42px 0 0;
+  border-radius: 16px 16px 20px 20px;
+  padding: 0.85rem 1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(24, 24, 30, 0.72) 48%,
+    rgba(12, 12, 16, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 38px -12px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  transform-origin: bottom center;
+  transition: transform 0.34s cubic-bezier(0.22, 1.15, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.gf-compact .gf-front {
+  inset: 36px 0 0;
+  padding: 0.72rem 0.85rem 0.78rem;
+}
+
+.gf-folder:hover .gf-front,
+.gf-stage.is-drag .gf-front {
+  transform: perspective(700px) rotateX(-16deg);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.gf-stage.is-uploading .gf-front {
+  transform: perspective(700px) rotateX(-12deg);
+  border-color: rgba(52, 211, 153, 0.48);
+  box-shadow:
+    0 22px 42px -12px rgba(0, 0, 0, 0.9),
+    0 0 28px -8px rgba(52, 211, 153, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.gf-stage.is-filled .gf-front {
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+/* Shimmer scan sweep across the glass flap while uploading */
+.gf-scan-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(52, 211, 153, 0.22) 48%,
+    rgba(255, 255, 255, 0.26) 52%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  animation: gf-scan 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes gf-scan {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.gf-front-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gf-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fafafa;
+}
+
+.gf-badge.done {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+.gf-badge.uploading {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.gf-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(52, 211, 153, 0.28);
+  border-top-color: #34d399;
+  animation: gf-spin 0.7s linear infinite;
+}
+
+@keyframes gf-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gf-status-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #d4d4d8;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gf-front-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-align: left;
+  min-width: 0;
+}
+
+.gf-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fafafa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gf-sub {
+  font-size: 0.7rem;
+  color: #a1a1aa;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Indeterminate luminous progress bar at the bottom of the glass flap */
+.gf-progress-track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.gf-progress-bar {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #34d399, #ffffff);
+  animation: gf-prog 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes gf-prog {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+
+/* Action pills under folder once uploaded */
+.gf-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.gf-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e4e4e7;
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.gf-act-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.gf-act-btn.danger {
+  color: #fca5a5;
+  border-color: rgba(244, 63, 94, 0.28);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.gf-act-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gf-folder, .gf-front, .gf-sheet, .gf-drop-flyer, .gf-scan-beam, .gf-progress-bar, .gf-spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+}

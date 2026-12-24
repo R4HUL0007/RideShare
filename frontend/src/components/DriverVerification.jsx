@@ -16,6 +16,7 @@ import {
 import { getMyVerification, submitVerification } from "../services/verificationService";
 import axiosInstance from "../utils/axiosConfig";
 import { API_BASE_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../utils/constants";
+import GlassFolderUpload from "./GlassFolderUpload";
 import "../styles/verification.css";
 
 // Status → banner content. Drives the headline strip + pill.
@@ -38,7 +39,8 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
     const [vehicles, setVehicles] = useState([]);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
-    const [dlDrag, setDlDrag] = useState(false);
+    const [dlUploading, setDlUploading] = useState(false);
+    const [uploadingKey, setUploadingKey] = useState("");
 
     // Form state
     const [dl, setDl] = useState({ url: "", fileName: "" });
@@ -94,18 +96,22 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
     const processDlFile = async (file) => {
         if (!file) return;
         if (file.size > 5 * 1024 * 1024) { toast.error("Max file size is 5 MB"); return; }
+        setDlUploading(true);
         try {
             const result = await uploadFile(file);
-            if (result) setDl(result);
+            if (result) {
+                setDl(result);
+                toast.success("Driving license uploaded");
+            }
         } catch { toast.error("Upload failed, please try again."); }
+        finally { setDlUploading(false); }
     };
 
-    const handleDlUpload = (e) => processDlFile(e.target.files?.[0]);
-
-    const handleVehicleDoc = async (vIdx, field, e) => {
-        const file = e.target.files?.[0];
+    const uploadVehicleFile = async (vIdx, field, file) => {
         if (!file) return;
         if (file.size > 5 * 1024 * 1024) { toast.error("Max file size is 5 MB"); return; }
+        const key = `${vIdx}:${field}`;
+        setUploadingKey(key);
         try {
             const result = await uploadFile(file);
             if (!result) return;
@@ -118,8 +124,12 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                 }
                 return next;
             });
+            if (field === "rc") toast.success("Vehicle RC uploaded");
         } catch { toast.error("Upload failed."); }
+        finally { setUploadingKey(""); }
     };
+
+    const handleVehicleDoc = (vIdx, field, e) => uploadVehicleFile(vIdx, field, e.target.files?.[0]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -214,35 +224,16 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                             </div>
 
                             <div className="vf-dl-upload">
-                                {dl.url ? (
-                                    <div className="vf-preview">
-                                        {/\.(jpg|jpeg|png|webp)$/i.test(dl.url) ? (
-                                            <img src={dl.url} alt="DL" className="vf-preview-img" />
-                                        ) : (
-                                            <a href={dl.url} target="_blank" rel="noopener noreferrer" className="vf-file-link"><LuFileText size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{dl.fileName || "View document"}</a>
-                                        )}
-                                        <button type="button" className="vf-remove-btn" onClick={() => setDl({ url: "", fileName: "" })}>Remove</button>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <label
-                                            className={`vf-dropzone${dlDrag ? " drag" : ""}`}
-                                            onDragOver={(e) => { e.preventDefault(); setDlDrag(true); }}
-                                            onDragLeave={() => setDlDrag(false)}
-                                            onDrop={(e) => { e.preventDefault(); setDlDrag(false); processDlFile(e.dataTransfer.files?.[0]); }}
-                                        >
-                                            <span className="vf-dropzone-icon"><LuUpload size={28} /></span>
-                                            <span className="vf-dropzone-title">Click to upload or drag &amp; drop</span>
-                                            <span className="vf-dropzone-sub">JPG, PNG, PDF · Max 5 MB</span>
-                                            <input type="file" accept="image/*,.pdf" onChange={handleDlUpload} className="vf-file-input" />
-                                        </label>
-                                        <label className="vf-choose-btn">
-                                            <LuFileText size={14} />
-                                            Choose File
-                                            <input type="file" accept="image/*,.pdf" onChange={handleDlUpload} className="vf-file-input" />
-                                        </label>
-                                    </>
-                                )}
+                                <GlassFolderUpload
+                                    label="Driving License"
+                                    sublabel="JPG, PNG, PDF · Max 5 MB"
+                                    accept="image/*,.pdf"
+                                    fileUrl={dl.url}
+                                    fileName={dl.fileName}
+                                    uploading={dlUploading}
+                                    onFile={processDlFile}
+                                    onRemove={() => setDl({ url: "", fileName: "" })}
+                                />
                             </div>
                         </div>
 
@@ -263,25 +254,21 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                                         <h3 className="vf-section-title"><LuCar size={16} /> {vehicleInfo ? `${vehicleInfo.make} ${vehicleInfo.model}` : `Vehicle ${i + 1}`}</h3>
 
                                         <p className="vf-label">Registration Certificate (RC)</p>
-                                        <div className="vf-upload-box">
-                                            {vd.rc?.url ? (
-                                                <div className="vf-preview">
-                                                    {/\.(jpg|jpeg|png|webp)$/i.test(vd.rc.url) ? (
-                                                        <img src={vd.rc.url} alt="RC" className="vf-preview-img" />
-                                                    ) : (
-                                                        <a href={vd.rc.url} target="_blank" rel="noopener noreferrer" className="vf-file-link"><LuFileText size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 4 }} />{vd.rc.fileName || "View document"}</a>
-                                                    )}
-                                                    <button type="button" className="vf-remove-btn" onClick={() => {
-                                                        const next = [...vehicleDocs]; next[i] = { ...next[i], rc: { url: "", fileName: "" } }; setVehicleDocs(next);
-                                                    }}>Remove</button>
-                                                </div>
-                                            ) : (
-                                                <label className="vf-upload-label">
-                                                    <span>Upload RC (JPG, PNG, PDF — max 5MB)</span>
-                                                    <input type="file" accept="image/*,.pdf" onChange={(e) => handleVehicleDoc(i, "rc", e)} className="vf-file-input" />
-                                                </label>
-                                            )}
-                                        </div>
+                                        <GlassFolderUpload
+                                            compact
+                                            label="Vehicle RC"
+                                            sublabel="JPG, PNG, PDF · Max 5 MB"
+                                            accept="image/*,.pdf"
+                                            fileUrl={vd.rc?.url || ""}
+                                            fileName={vd.rc?.fileName || ""}
+                                            uploading={uploadingKey === `${i}:rc`}
+                                            onFile={(file) => uploadVehicleFile(i, "rc", file)}
+                                            onRemove={() => {
+                                                const next = [...vehicleDocs];
+                                                next[i] = { ...next[i], rc: { url: "", fileName: "" } };
+                                                setVehicleDocs(next);
+                                            }}
+                                        />
 
                                         <p className="vf-label" style={{ marginTop: "0.8rem" }}>Vehicle Photos</p>
                                         <div className="vf-photos-grid">
