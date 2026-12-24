@@ -79,12 +79,22 @@ export const RowActions = ({ items = [] }) => {
                 className="adm-icon-btn adm-dots"
                 aria-label="More actions"
                 title="More actions"
-                onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.right, y: r.bottom }); }}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    const r = e.currentTarget.getBoundingClientRect();
+                    const menuW = 200;
+                    const estH = Math.max(48, (items.length || 1) * 38 + 16);
+                    const left = Math.max(8, Math.min(r.right - menuW, window.innerWidth - menuW - 12));
+                    const top = r.bottom + 4 + estH > window.innerHeight
+                        ? Math.max(8, r.top - estH - 4)
+                        : r.bottom + 4;
+                    setMenu({ left, top });
+                }}
             >⋮</button>
             {menu && (
                 <>
                     <div className="adm-menu-backdrop" onClick={() => setMenu(null)} />
-                    <div className="adm-menu" style={{ top: menu.y + 4, left: Math.max(8, menu.x - 200) }}>
+                    <div className="adm-menu" style={{ top: menu.top, left: menu.left }}>
                         {items.length === 0 ? (
                             <button disabled style={{ opacity: 0.55, cursor: "default" }}>No actions available</button>
                         ) : items.map((it, i) => (

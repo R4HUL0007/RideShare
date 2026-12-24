@@ -123,7 +123,13 @@ const AdminUsers = () => {
     // being clipped by the scrolling table).
     const openMenu = (e, row) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        setMenu({ row, x: rect.right, y: rect.bottom });
+        const menuW = 190;
+        const estH = 132;
+        const left = Math.max(8, Math.min(rect.right - menuW, window.innerWidth - menuW - 12));
+        const top = rect.bottom + 4 + estH > window.innerHeight
+            ? Math.max(8, rect.top - estH - 4)
+            : rect.bottom + 4;
+        setMenu({ row, left, top });
     };
 
     const openRoleModal = (u) => setRoleModal({
@@ -338,7 +344,7 @@ const AdminUsers = () => {
             {menu && (
                 <>
                     <div className="adm-menu-backdrop" onClick={() => setMenu(null)} />
-                    <div className="adm-menu" style={{ top: menu.y + 4, left: Math.max(8, menu.x - 180) }}>
+                    <div className="adm-menu" style={{ top: menu.top, left: menu.left }}>
                         <button onClick={() => { openRoleModal(menu.row); setMenu(null); }}><LuShieldCheck size={14} /> Manage Role</button>
                         {menu.row.status !== "frozen" ? (
                             <button onClick={() => { setActionModal({ id: menu.row._id, status: "frozen", name: menu.row.name }); setMenu(null); }}>Freeze Account</button>
