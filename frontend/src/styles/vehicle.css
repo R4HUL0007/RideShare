@@ -97,47 +97,133 @@
 /* Vehicle grid */
 .dv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.15rem); }
 
-/* Vehicle card */
+/* 3D Interactive Vehicle Garage Card */
 .dv-card {
-  background: var(--dv-surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(155deg, #141418 0%, #0e0e11 100%);
   border: 1px solid var(--dv-border);
-  border-radius: 0.9rem;
+  border-radius: 1rem;
   overflow: hidden;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+  transition: box-shadow 0.24s ease, border-color 0.24s ease;
   display: flex;
   flex-direction: column;
 }
-.dv-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55); border-color: rgba(255,255,255,0.16); }
-.dv-card.is-default { border-color: rgba(255, 255, 255, 0.4); }
+.dv-card:hover {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.85);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.dv-card.is-default {
+  border-color: rgba(52, 211, 153, 0.42);
+  box-shadow: 0 14px 32px -14px rgba(52, 211, 153, 0.22);
+}
 
-/* Card image / placeholder */
+/* Showroom media stage with overhead spotlight + floor shadow */
 .dv-card-media {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, #1d1d20, #0e0e10);
-  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(85% 90% at 50% 10%, #202027 0%, #111115 62%, #0a0a0c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
-.dv-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.dv-card-media-placeholder { color: rgba(255,255,255,0.18); }
+.dv-spotlight {
+  position: absolute;
+  inset: -20% 10% 25%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+.dv-floor-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 10px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85) 0%, transparent 72%);
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.dv-card-media img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dv-card-media img.dv-card-fallback-car {
+  width: 72%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.78));
+}
+.dv-card:hover .dv-card-media img {
+  transform: scale(1.055) translateY(-4px);
+}
+.dv-card:hover .dv-floor-shadow {
+  transform: scaleX(0.9);
+  opacity: 0.75;
+}
 
 .dv-default-badge {
-  position: absolute; top: 0.6rem; left: 0.6rem;
-  display: inline-flex; align-items: center; gap: 0.3rem;
-  font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.92); color: #0a0a0b;
-  padding: 0.22rem 0.5rem; border-radius: 999px;
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  backdrop-filter: blur(10px);
+  padding: 0.24rem 0.55rem;
+  border-radius: 999px;
 }
 .dv-type-badge {
-  position: absolute; top: 0.6rem; right: 0.6rem;
-  font-size: 0.64rem; font-weight: 700;
-  background: rgba(0, 0, 0, 0.55); color: #fff; backdrop-filter: blur(4px);
-  padding: 0.22rem 0.55rem; border-radius: 999px;
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  font-size: 0.64rem;
+  font-weight: 700;
+  background: rgba(10, 10, 14, 0.72);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+}
+.dv-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.dv-plate-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #e4e4e7;
+  padding: 0.18rem 0.48rem;
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
 }
 
 .dv-card-body { padding: clamp(0.85rem, 1.6vw, 1.1rem); flex: 1; display: flex; flex-direction: column; }

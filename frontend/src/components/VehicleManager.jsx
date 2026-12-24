@@ -10,6 +10,7 @@ import { uploadToCloudinary, isCloudinaryConfigured } from "../services/profileS
 import { MAX_AVATAR_BYTES, API_BASE_URL } from "../utils/constants";
 import axiosInstance from "../utils/axiosConfig";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import "../styles/vehicle.css";
 import carImg from "../assets/images/Car.png";
 
@@ -71,14 +72,14 @@ const Svg = ({ children, size = 18 }) => (
 const photoOf = (v) => (Array.isArray(v?.photos) && v.photos[0]) || "";
 
 const StatCard = ({ icon, label, value, sub }) => (
-    <div className="dv-stat">
+    <TiltCard className="dv-stat" maxTilt={4}>
         <span className="dv-stat-icon">{icon}</span>
         <div>
             <div className="dv-stat-value">{value}</div>
             <div className="dv-stat-label">{label}</div>
             {sub ? <div className="dv-stat-sub">{sub}</div> : null}
         </div>
-    </div>
+    </TiltCard>
 );
 
 const VehicleManager = ({ onOpenSidebar }) => {
@@ -265,20 +266,24 @@ function VehicleCard({ vehicle, isDefault, onView, onEdit, onDelete, onSetDefaul
     const [imgBroken, setImgBroken] = useState(false);
     const showImg = img && !imgBroken;
     return (
-        <article className={`dv-card dv-rise${isDefault ? " is-default" : ""}`}>
+        <TiltCard as="article" className={`dv-card dv-garage-card${isDefault ? " is-default" : ""}`} maxTilt={6}>
             <div className="dv-card-media" onClick={onView} role="button" tabIndex={0}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onView()}
                 aria-label={`View ${vehicle.make} ${vehicle.model} details`}>
+                <span className="dv-spotlight" aria-hidden="true" />
+                <span className="dv-floor-shadow" aria-hidden="true" />
                 {showImg
                     ? <img src={img} alt={`${vehicle.make} ${vehicle.model}`} loading="lazy" onError={() => setImgBroken(true)} />
-                    : <span className="dv-card-media-placeholder"><Svg size={42}>{I.car}</Svg></span>}
+                    : <img src={carImg} alt={`${vehicle.make} ${vehicle.model}`} className="dv-card-fallback-car" />}
                 {isDefault && <span className="dv-default-badge"><Svg size={11}>{I.star}</Svg> Default</span>}
                 {vehicle.vehicleType && <span className="dv-type-badge">{vehicle.vehicleType}</span>}
             </div>
 
             <div className="dv-card-body">
-                <h3 className="dv-card-name">{vehicle.make} {vehicle.model}</h3>
-                {vehicle.licensePlate && <p className="dv-card-plate">{vehicle.licensePlate}</p>}
+                <div className="dv-card-title-row">
+                    <h3 className="dv-card-name">{vehicle.make} {vehicle.model}</h3>
+                    {vehicle.licensePlate && <span className="dv-plate-pill">{vehicle.licensePlate}</span>}
+                </div>
 
                 <div className="dv-card-meta">
                     <span className="dv-meta-item"><Svg size={15}>{I.seats}</Svg> {vehicle.totalSeats} seats</span>
@@ -308,7 +313,7 @@ function VehicleCard({ vehicle, isDefault, onView, onEdit, onDelete, onSetDefaul
                     </button>
                 </div>
             </div>
-        </article>
+        </TiltCard>
     );
 }
 
