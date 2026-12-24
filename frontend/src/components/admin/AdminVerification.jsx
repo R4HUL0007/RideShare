@@ -305,16 +305,16 @@ const AdminVerification = () => {
                     actions={
                         <>
                             <button className="adm-btn" onClick={() => { setReverifyModal(null); setRemarks(""); }}>Cancel</button>
-                            <button className="adm-btn danger" onClick={() => handleDecision("rejected", reverifyModal)}>Revoke &amp; Request Re-verify</button>
+                            <button className="adm-btn danger" onClick={() => handleDecision("reverify", reverifyModal)}>Clear Docs &amp; Request Re-verify</button>
                         </>
                     }
                 >
                     <p style={{ fontSize: "0.82rem", color: "#9ca3af", marginBottom: "0.7rem" }}>
-                        This will temporarily revoke the driver's verified badge and ask them to re-submit updated documents on their Verification page.
+                        This will revoke the driver's verified badge, clear their old uploaded documents, and notify them with your reason so they can upload fresh documents.
                     </p>
                     <textarea
                         className="adm-textarea"
-                        placeholder="Reason for re-verification (e.g. Expired DL, unclear RC photo)…"
+                        placeholder="Reason for re-verification (e.g. Expired DL, blurry document)…"
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
                     />

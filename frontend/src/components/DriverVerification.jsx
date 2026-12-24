@@ -27,7 +27,7 @@ const BANNER = {
     not_submitted: { title: "Verification Not Submitted", sub: "Submit your documents for review to get verified.", pill: "Pending Submission", pillCls: "vs-pending" },
     pending: { title: "Verification Under Review", sub: "Your documents are being reviewed by our team.", pill: "Pending Review", pillCls: "vs-pending" },
     approved: { title: "You're Verified", sub: "Passengers now see a verified badge on your profile.", pill: "Verified", pillCls: "vs-approved" },
-    rejected: { title: "Verification Rejected", sub: "Please review the remarks below and resubmit.", pill: "Rejected", pillCls: "vs-rejected" },
+    rejected: { title: "Re-verification Required", sub: "Your previous verification needs updated documents. Please upload fresh files below.", pill: "Action Needed", pillCls: "vs-rejected" },
 };
 
 const PROCESS = [
@@ -64,8 +64,12 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
             const vList = Array.isArray(vehiclesRes.data) ? vehiclesRes.data : [];
             setVehicles(vList);
 
-            // Pre-fill form from existing submission.
-            if (v?.drivingLicense?.url) setDl({ url: v.drivingLicense.url, fileName: v.drivingLicense.fileName || "" });
+            // Pre-fill form from existing submission (or reset clean if cleared for re-verify).
+            if (v?.drivingLicense?.url) {
+                setDl({ url: v.drivingLicense.url, fileName: v.drivingLicense.fileName || "" });
+            } else {
+                setDl({ url: "", fileName: "" });
+            }
             if (v?.vehicles?.length) {
                 setVehicleDocs(v.vehicles.map((ve) => ({
                     vehicle_id: ve.vehicle_id?._id || ve.vehicle_id,
@@ -207,10 +211,37 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                     </span>
                     <div className="vf-banner-text">
                         <strong>{banner.title}</strong>
-                        <p>{status === "rejected" && verification?.adminRemarks ? verification.adminRemarks : banner.sub}</p>
+                        <p>{banner.sub}</p>
                     </div>
                     <span className={`vf-pill ${banner.pillCls}`}>{banner.pill}</span>
                 </div>
+
+                {/* Clear reason callout when rejected / requested to re-verify */}
+                {status === "rejected" && verification?.adminRemarks && (
+                    <div
+                        role="alert"
+                        style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: "0.75rem",
+                            padding: "0.95rem 1.1rem",
+                            borderRadius: "0.9rem",
+                            background: "rgba(244, 63, 94, 0.1)",
+                            border: "1px solid rgba(244, 63, 94, 0.3)",
+                            color: "#fecdd3",
+                        }}
+                    >
+                        <LuCircleAlert size={18} style={{ color: "#fb7185", flexShrink: 0, marginTop: "2px" }} />
+                        <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#fda4af" }}>
+                                Reason from Admin
+                            </div>
+                            <p style={{ margin: "0.2rem 0 0", fontSize: "0.82rem", color: "#ffe4e6", lineHeight: 1.45 }}>
+                                {verification.adminRemarks}
+                            </p>
+                        </div>
+                    </div>
+                )}
 
                 {canEdit ? (
                     <form className="vf-form" onSubmit={handleSubmit}>

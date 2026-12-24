@@ -155,62 +155,93 @@ exports.getVerificationDetail = async (req, res) => {
 };
 
 /**
- * POST /api/verification/admin/:id/decision — approve / reject.
- * body: { decision: "approved" | "rejected", remarks?: string }
+ * POST /api/verification/admin/:id/decision — approve / reject / reverify.
+ * body: { decision: "approved" | "rejected" | "reverify", remarks?: string }
  */
 exports.decideVerification = async (req, res) => {
     const { decision, remarks } = req.body || {};
-    if (!["approved", "rejected"].includes(decision)) {
-        return res.status(400).json({ message: "Decision must be 'approved' or 'rejected'." });
+    if (!["approved", "rejected", "reverify"].includes(decision)) {
+        return res.status(400).json({ message: "Decision must be 'approved', 'rejected', or 'reverify'." });
     }
-    if (decision === "rejected" && (!remarks || remarks.trim().length < 5)) {
-        return res.status(400).json({ message: "Please add remarks explaining the rejection (at least 5 characters)." });
-    }
-    if (decision === "approved" && (!remarks || remarks.trim().length < 5)) {
-        return res.status(400).json({ message: "Please add remarks for this approval (at least 5 characters)." });
+    if (!remarks || remarks.trim().length < 5) {
+        return res.status(400).json({ message: "Please add remarks for this decision (at least 5 characters)." });
     }
     const io = req.app.get("io");
     const users = req.app.get("users") || {};
+    const isReverify = decision === "reverify";
+    const nextStatus = isReverify ? "rejected" : decision;
 
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: "Invalid verification id." });
         const doc = await Verification.findById(req.params.id);
         if (!doc) return res.status(404).json({ message: "Verification not found." });
-        if (doc.status === decision) return res.status(400).json({ message: `Already ${decision}.` });
+        if (!isReverify && doc.status === nextStatus) return res.status(400).json({ message: `Already ${nextStatus}.` });
 
-        doc.status = decision;
+        doc.status = nextStatus;
         doc.reviewedAt = new Date();
         doc.reviewedBy = req.user._id;
-        doc.adminRemarks = (remarks || "").slice(0, 500);
+        doc.adminRemarks = (remarks || "").trim().slice(0, 500);
+
+        // On re-verify, wipe previously uploaded documents so the driver starts
+        // with a clean slate and must upload fresh documents.
+        if (isReverify) {
+            doc.drivingLicense = { url: "", fileName: "", uploadedAt: null };
+            doc.vehicles = (doc.vehicles || []).map((v) => ({
+                vehicle_id: v.vehicle_id,
+                rc: { url: "", fileName: "", uploadedAt: null },
+                photos: {
+                    front: { url: "", uploadedAt: null },
+                    side: { url: "", uploadedAt: null },
+                    rear: { url: "", uploadedAt: null },
+                },
+            }));
+        }
         await doc.save();
 
         // Mark linked vehicles first, THEN flip the user flag last, so a partial
         // failure never leaves a user "verified" with unverified vehicles.
         if (doc.vehicles?.length) {
             const vehicleIds = doc.vehicles.map((v) => v.vehicle_id);
-            await Vehicle.updateMany({ _id: { $in: vehicleIds } }, { isVerified: decision === "approved" });
+            await Vehicle.updateMany({ _id: { $in: vehicleIds } }, { isVerified: nextStatus === "approved" });
         }
 
         // Update user's isDriverVerified flag (the user-visible gate) last.
         const userUpd = await User.updateOne(
             { _id: doc.user_id },
-            { $set: { isDriverVerified: decision === "approved" } }
+            { $set: { isDriverVerified: nextStatus === "approved" } }
         );
         if (!userUpd.matchedCount) {
             return res.status(404).json({ message: "The driver account no longer exists." });
         }
 
-        // Notify the driver.
-        const notifTitle = decision === "approved" ? "Verification approved ✅" : "Verification rejected";
-        const notifMsg = decision === "approved"
-            ? "Your driver verification has been approved! You can now create rides."
-            : `Your verification was rejected.${remarks ? " Reason: " + remarks : ""} You may resubmit with corrected documents.`;
-        await createNotification({ io, users, userId: doc.user_id, type: "system", title: notifTitle, message: notifMsg, link: { tab: "myVehicle" } });
+        // Notify the driver with a direct link to the Verification page.
+        const notifTitle = nextStatus === "approved"
+            ? "Verification Approved"
+            : isReverify
+                ? "Re-verification Required"
+                : "Verification Rejected";
+        const notifMsg = nextStatus === "approved"
+            ? "Your driver verification has been approved! You can now offer rides."
+            : isReverify
+                ? `Your verification has been cleared and needs fresh documents. Reason: ${doc.adminRemarks}`
+                : `Your verification was rejected. Reason: ${doc.adminRemarks} Please upload updated documents.`;
+        await createNotification({
+            io,
+            users,
+            userId: doc.user_id,
+            type: "system",
+            title: notifTitle,
+            message: notifMsg,
+            link: { tab: "verification" },
+        });
 
         // Audit log.
-        await writeAudit(req, `verification.${decision}`, { targetType: "verification", target_id: doc._id, details: { userId: doc.user_id, remarks } });
+        await writeAudit(req, `verification.${decision}`, { targetType: "verification", target_id: doc._id, details: { userId: doc.user_id, remarks: doc.adminRemarks } });
 
-        res.status(200).json({ message: `Verification ${decision}.`, verification: { _id: doc._id, status: doc.status } });
+        res.status(200).json({
+            message: isReverify ? "Verification cleared — driver notified to re-verify." : `Verification ${nextStatus}.`,
+            verification: { _id: doc._id, status: doc.status },
+        });
     } catch (err) {
         console.error("decideVerification error:", err.message);
         res.status(500).json({ message: "Server error", error: err.message });
