@@ -116,6 +116,72 @@
 
 .pay-actions { display: flex; gap: 0.7rem; margin-top: 1.1rem; }
 .pay-actions .pay-btn { flex: 1; }
+/* 3D Metallic Escrow Payout Vault Card */
+.pay-vault-card {
+    position: relative;
+    background: linear-gradient(145deg, #16171d 0%, #0e0f13 55%, #111514 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.22) !important;
+    box-shadow:
+        0 20px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 28px -16px rgba(52, 211, 153, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.pay-vault-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(125deg, rgba(52, 211, 153, 0.45), rgba(255, 255, 255, 0.16) 45%, transparent 75%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+}
+.pay-vault-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.pay-vault-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #6ee7b7;
+}
+.pay-vault-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+}
+.pay-vault-bal {
+    text-align: right;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.75rem;
+    background: rgba(52, 211, 153, 0.09);
+    border: 1px solid rgba(52, 211, 153, 0.24);
+}
+.pay-vault-bal span {
+    display: block;
+    font-size: 0.66rem;
+    color: #a7f3d0;
+    font-weight: 600;
+}
+.pay-vault-bal strong {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
 .pay-secure-note { display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.72rem; color: #9ca3af; margin-top: 0.7rem; }
 
 .pay-spin { width: 16px; height: 16px; border: 2px solid rgba(10,10,11,0.3); border-top-color: #0a0a0b; border-radius: 50%; display: inline-block; animation: pay-rot 0.7s linear infinite; }

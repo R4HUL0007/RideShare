@@ -10,6 +10,7 @@ import LocationSearchBox from "./maps/LocationSearchBox";
 import CurrentLocationButton from "./maps/CurrentLocationButton";
 import LiveRideMap from "./maps/LiveRideMap";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import PhoneVerifyBanner from "./PhoneVerifyBanner";
 import usePhoneGate from "../utils/usePhoneGate";
 import { getPaymentConfig, payForRide } from "../services/paymentService";
@@ -368,7 +369,9 @@ function RideCard({ ride, nearbyKm, selected, onSelect, onView }) {
     const v = ride.vehicle_id || {};
     const nearby = formatNearby(nearbyKm);
     return (
-        <article
+        <TiltCard
+            as="article"
+            maxTilt={4}
             className={`fr-card${selected ? " selected" : ""}`}
             onClick={() => onSelect(ride)}
             role="button"
@@ -424,7 +427,7 @@ function RideCard({ ride, nearbyKm, selected, onSelect, onView }) {
                     View Ride
                 </button>
             </div>
-        </article>
+        </TiltCard>
     );
 }
 

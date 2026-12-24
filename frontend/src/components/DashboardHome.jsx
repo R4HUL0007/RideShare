@@ -31,6 +31,7 @@ import { getRecent, addRecent } from "../services/recentSearchService";
 import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import Recommendations from "./Recommendations";
 import TiltCard from "./TiltCard";
+import CountUp from "./CountUp";
 import { API_BASE_URL } from "../utils/constants";
 import carImg from "../assets/images/Car.png";
 import "../styles/dashboardHome.css";
@@ -544,19 +545,19 @@ const DashboardHomeInner = ({ user, onNavigate, onOpenSidebar }) => {
 
                         <div className="dh-metrics-bar">
                             <div className="dh-metric">
-                                <span className="dh-metric-val">{loading ? "—" : created.length}</span>
+                                <span className="dh-metric-val">{loading ? "—" : <CountUp value={created.length} />}</span>
                                 <span className="dh-metric-lbl">Rides Offered</span>
                             </div>
                             <div className="dh-metric">
-                                <span className="dh-metric-val">{loading ? "—" : booked.length}</span>
+                                <span className="dh-metric-val">{loading ? "—" : <CountUp value={booked.length} />}</span>
                                 <span className="dh-metric-lbl">Seats Booked</span>
                             </div>
                             <div className="dh-metric">
-                                <span className="dh-metric-val">{loading ? "—" : upcoming.length}</span>
+                                <span className="dh-metric-val">{loading ? "—" : <CountUp value={upcoming.length} />}</span>
                                 <span className="dh-metric-lbl">Upcoming</span>
                             </div>
                             <div className="dh-metric">
-                                <span className="dh-metric-val">{loading ? "—" : `₹${moneySaved}`}</span>
+                                <span className="dh-metric-val">{loading ? "—" : <CountUp value={moneySaved} prefix="₹" />}</span>
                                 <span className="dh-metric-lbl">Est. Saved</span>
                             </div>
                         </div>
@@ -618,17 +619,17 @@ const DashboardHomeInner = ({ user, onNavigate, onOpenSidebar }) => {
                         <div className="dh-impact-grid">
                             <div className="dh-impact-tile">
                                 <span className="dh-impact-k"><LuLeaf size={13} /> CO₂ Saved</span>
-                                <strong className="dh-impact-v">{loading ? "—" : `${co2Month.toFixed(1)} kg`}</strong>
+                                <strong className="dh-impact-v">{loading ? "—" : <CountUp value={co2Month} suffix=" kg" decimals={1} />}</strong>
                                 <span className="dh-impact-p">This month</span>
                             </div>
                             <div className="dh-impact-tile">
                                 <span className="dh-impact-k">Fare Saved</span>
-                                <strong className="dh-impact-v">{loading ? "—" : `₹${moneyMonth}`}</strong>
+                                <strong className="dh-impact-v">{loading ? "—" : <CountUp value={moneyMonth} prefix="₹" />}</strong>
                                 <span className="dh-impact-p">This month</span>
                             </div>
                             <div className="dh-impact-tile">
                                 <span className="dh-impact-k">Shared Trips</span>
-                                <strong className="dh-impact-v">{loading ? "—" : tripsMonth}</strong>
+                                <strong className="dh-impact-v">{loading ? "—" : <CountUp value={tripsMonth} />}</strong>
                                 <span className="dh-impact-p">This month</span>
                             </div>
                         </div>

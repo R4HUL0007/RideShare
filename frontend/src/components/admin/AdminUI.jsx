@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import CountUp from "../CountUp";
 
 /* ---------------- Stat card ---------------- */
 // `sub` is an optional muted caption rendered under the label (e.g. "vs last 30 days").
@@ -6,7 +7,7 @@ export const StatCard = ({ icon, value, label, sub }) => (
     <div className="adm-stat">
         <span className="adm-stat-icon">{icon}</span>
         <div className="adm-stat-body">
-            <div className="adm-stat-value">{value}</div>
+            <div className="adm-stat-value"><CountUp value={value} /></div>
             <div className="adm-stat-label">{label}</div>
             {sub && <div className="adm-stat-sub">{sub}</div>}
         </div>

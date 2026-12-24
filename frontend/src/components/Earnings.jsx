@@ -19,6 +19,7 @@ import {
 import { StatusBadge, EscrowBadge } from "./payments/PaymentDialogs";
 import ThemedSelect from "./ThemedSelect";
 import TiltCard from "./TiltCard";
+import CountUp from "./CountUp";
 import "../styles/payments.css";
 
 const ReceiptModal = lazy(() => import("./payments/ReceiptModal"));
@@ -32,7 +33,7 @@ const StatCard = ({ icon, value, label, sub, accent }) => (
             <span className="payh-stat-icon">{icon}</span>
             <span className="payh-stat-label">{label}</span>
         </div>
-        <div className="payh-stat-value">{value}</div>
+        <div className="payh-stat-value"><CountUp value={value} /></div>
         {sub ? <div className="payh-stat-sub">{sub}</div> : null}
     </TiltCard>
 );
@@ -152,10 +153,21 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
             {/* Two-column layout */}
             <div className="payh-layout">
                 <div className="payh-main">
-                    {/* Payout details + withdrawal */}
-                    <div className="pay-summary-block" style={{ margin: 0 }}>
-                        <div className="pay-summary-title">Payout Details</div>
-                        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", alignItems: "flex-end" }}>
+                    {/* 3D Metallic Payout Vault Card */}
+                    <TiltCard className="pay-summary-block pay-vault-card" maxTilt={3.5} style={{ margin: 0 }}>
+                        <div className="pay-vault-head">
+                            <div>
+                                <div className="pay-vault-kicker">
+                                    <span className="pay-vault-dot" /> ESCROW PAYOUT VAULT
+                                </div>
+                                <div className="pay-summary-title" style={{ margin: "0.2rem 0 0" }}>Instant UPI Settlement</div>
+                            </div>
+                            <div className="pay-vault-bal">
+                                <span>Ready to withdraw</span>
+                                <strong>{loading ? "—" : <CountUp value={s.available ?? 0} prefix="₹" />}</strong>
+                            </div>
+                        </div>
+                        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", alignItems: "flex-end", marginTop: "0.85rem" }}>
                             <div className="pay-filter grow" style={{ minWidth: "14rem" }}>
                                 <label className="pay-filter-label" htmlFor="pay-upi">UPI ID</label>
                                 <input
@@ -172,9 +184,9 @@ const Earnings = ({ onOpenSidebar, onNavigate }) => {
                             </button>
                         </div>
                         <div className="pay-secure-note" style={{ justifyContent: "flex-start" }}>
-                            Bank transfer support is coming soon — UPI works for now.
+                            Escrow-protected earnings settle directly to your verified UPI ID.
                         </div>
-                    </div>
+                    </TiltCard>
 
                     {/* Pending withdrawals */}
                     {withdrawals.length > 0 && (

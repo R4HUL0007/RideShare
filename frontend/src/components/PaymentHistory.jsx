@@ -14,6 +14,7 @@ import { getMyPayments, confirmCompletion } from "../services/paymentService";
 import { StatusBadge, EscrowBadge } from "./payments/PaymentDialogs";
 import ThemedSelect from "./ThemedSelect";
 import TiltCard from "./TiltCard";
+import CountUp from "./CountUp";
 import "../styles/payments.css";
 
 const ReceiptModal = lazy(() => import("./payments/ReceiptModal"));
@@ -38,7 +39,7 @@ function PStat({ icon, label, value, sub, accent }) {
                 <span className="payh-stat-icon">{icon}</span>
                 <span className="payh-stat-label">{label}</span>
             </div>
-            <div className="payh-stat-value">{value}</div>
+            <div className="payh-stat-value"><CountUp value={value} /></div>
             {sub ? <div className="payh-stat-sub">{sub}</div> : null}
         </TiltCard>
     );
