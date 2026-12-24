@@ -13,6 +13,7 @@ import {
     LuCircleAlert,
     LuArrowRight,
     LuEye,
+    LuCamera,
 } from "react-icons/lu";
 import { getMyVerification, submitVerification } from "../services/verificationService";
 import axiosInstance from "../utils/axiosConfig";
@@ -245,90 +246,115 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
 
                 {canEdit ? (
                     <form className="vf-form" onSubmit={handleSubmit}>
-                        {/* Driving License */}
-                        <div className="vf-dl-card">
-                            <div className="vf-dl-info">
-                                <div className="vf-dl-head">
-                                    <span className="vf-dl-icon"><LuFileText size={20} /></span>
-                                    <div>
-                                        <h3 className="vf-dl-title">Driving License</h3>
-                                        <p className="vf-dl-desc">Valid, readable DL · JPG, PNG, or PDF up to 5 MB</p>
+                        {/* Balanced 2-column document upload grid (DL + Vehicle RC side-by-side) */}
+                        <div className={`vf-docs-grid${noVehicles ? " single" : ""}`}>
+                            {/* Driving License Card */}
+                            <div className="vf-doc-card">
+                                <div className="vf-doc-head">
+                                    <span className="vf-doc-icon"><LuFileText size={18} /></span>
+                                    <div className="vf-doc-meta">
+                                        <h3 className="vf-doc-title">Driving License</h3>
+                                        <p className="vf-doc-sub">Valid, readable DL · JPG, PNG, or PDF</p>
                                     </div>
+                                    <span className="vf-doc-tag req">Required</span>
+                                </div>
+                                <div className="vf-doc-body">
+                                    <GlassFolderUpload
+                                        label="Driving License"
+                                        sublabel="JPG, PNG, PDF · Max 5 MB"
+                                        accept="image/*,.pdf"
+                                        fileUrl={dl.url}
+                                        fileName={dl.fileName}
+                                        uploading={dlUploading}
+                                        onFile={processDlFile}
+                                        onRemove={() => setDl({ url: "", fileName: "" })}
+                                    />
                                 </div>
                             </div>
 
-                            <div className="vf-dl-upload">
-                                <GlassFolderUpload
-                                    label="Driving License"
-                                    sublabel="JPG, PNG, PDF · Max 5 MB"
-                                    accept="image/*,.pdf"
-                                    fileUrl={dl.url}
-                                    fileName={dl.fileName}
-                                    uploading={dlUploading}
-                                    onFile={processDlFile}
-                                    onRemove={() => setDl({ url: "", fileName: "" })}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Optional vehicle documents notice when no vehicle is added yet */}
-                        {noVehicles ? (
-                            <div className="vf-notice">
-                                <span className="vf-notice-icon"><LuCircleAlert size={18} /></span>
-                                <span className="vf-notice-text">No vehicle added yet — you can submit your DL now and add a vehicle anytime before offering rides.</span>
-                                <button type="button" className="vf-notice-btn" onClick={() => onNavigate?.("myVehicle")}>
-                                    Add Vehicle <LuArrowRight size={14} />
-                                </button>
-                            </div>
-                        ) : (
-                            vehicleDocs.map((vd, i) => {
-                                const vehicleInfo = vehicles.find((v) => String(v._id) === String(vd.vehicle_id));
-                                return (
-                                    <div key={vd.vehicle_id} className="vf-section">
-                                        <h3 className="vf-section-title"><LuCar size={16} /> {vehicleInfo ? `${vehicleInfo.make} ${vehicleInfo.model}` : `Vehicle ${i + 1}`}</h3>
-
-                                        <p className="vf-label">Registration Certificate (RC)</p>
-                                        <GlassFolderUpload
-                                            compact
-                                            label="Vehicle RC"
-                                            sublabel="JPG, PNG, PDF · Max 5 MB"
-                                            accept="image/*,.pdf"
-                                            fileUrl={vd.rc?.url || ""}
-                                            fileName={vd.rc?.fileName || ""}
-                                            uploading={uploadingKey === `${i}:rc`}
-                                            onFile={(file) => uploadVehicleFile(i, "rc", file)}
-                                            onRemove={() => {
-                                                const next = [...vehicleDocs];
-                                                next[i] = { ...next[i], rc: { url: "", fileName: "" } };
-                                                setVehicleDocs(next);
-                                            }}
-                                        />
-
-                                        <p className="vf-label" style={{ marginTop: "0.8rem" }}>Vehicle Photos</p>
-                                        <div className="vf-photos-grid">
-                                            {["front", "side", "rear"].map((angle) => (
-                                                <div key={angle} className="vf-photo-slot">
-                                                    <span className="vf-photo-label">{angle.charAt(0).toUpperCase() + angle.slice(1)}{angle === "rear" ? " (optional)" : ""}</span>
-                                                    {vd.photos?.[angle] ? (
-                                                        <div className="vf-preview">
-                                                            <img src={vd.photos[angle]} alt={angle} className="vf-preview-img small" />
-                                                            <button type="button" className="vf-remove-btn" onClick={() => {
-                                                                const next = [...vehicleDocs]; next[i] = { ...next[i], photos: { ...next[i].photos, [angle]: "" } }; setVehicleDocs(next);
-                                                            }}>✕</button>
-                                                        </div>
-                                                    ) : (
-                                                        <label className="vf-upload-label small">
-                                                            <span>Upload</span>
-                                                            <input type="file" accept="image/*" onChange={(e) => handleVehicleDoc(i, angle, e)} className="vf-file-input" />
-                                                        </label>
-                                                    )}
-                                                </div>
-                                            ))}
+                            {/* Vehicle RC + Photos Cards (or optional Add Vehicle card) */}
+                            {noVehicles ? (
+                                <div className="vf-doc-card vf-doc-empty">
+                                    <div className="vf-doc-head">
+                                        <span className="vf-doc-icon"><LuCar size={18} /></span>
+                                        <div className="vf-doc-meta">
+                                            <h3 className="vf-doc-title">Vehicle Registration (RC)</h3>
+                                            <p className="vf-doc-sub">Optional now · needed before offering rides</p>
                                         </div>
+                                        <span className="vf-doc-tag opt">Optional</span>
                                     </div>
-                                );
-                            })
-                        )}
+                                    <div className="vf-doc-empty-body">
+                                        <span className="vf-doc-empty-ic"><LuCar size={24} /></span>
+                                        <strong>No vehicle added yet</strong>
+                                        <p>You can verify your Driving License right now and add your vehicle anytime.</p>
+                                        <button type="button" className="vf-notice-btn" onClick={() => onNavigate?.("myVehicle")}>
+                                            Add Vehicle <LuArrowRight size={14} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                vehicleDocs.map((vd, i) => {
+                                    const vehicleInfo = vehicles.find((v) => String(v._id) === String(vd.vehicle_id));
+                                    const vTitle = vehicleInfo ? `${vehicleInfo.make} ${vehicleInfo.model}` : `Vehicle ${i + 1}`;
+                                    return (
+                                        <div key={vd.vehicle_id} className="vf-doc-card">
+                                            <div className="vf-doc-head">
+                                                <span className="vf-doc-icon"><LuCar size={18} /></span>
+                                                <div className="vf-doc-meta">
+                                                    <h3 className="vf-doc-title">{vTitle}</h3>
+                                                    <p className="vf-doc-sub">Registration Certificate (RC) &amp; photos</p>
+                                                </div>
+                                                <span className="vf-doc-tag opt">Optional</span>
+                                            </div>
+                                            <div className="vf-doc-body">
+                                                <GlassFolderUpload
+                                                    label="Vehicle RC"
+                                                    sublabel="JPG, PNG, PDF · Max 5 MB"
+                                                    accept="image/*,.pdf"
+                                                    fileUrl={vd.rc?.url || ""}
+                                                    fileName={vd.rc?.fileName || ""}
+                                                    uploading={uploadingKey === `${i}:rc`}
+                                                    onFile={(file) => uploadVehicleFile(i, "rc", file)}
+                                                    onRemove={() => {
+                                                        const next = [...vehicleDocs];
+                                                        next[i] = { ...next[i], rc: { url: "", fileName: "" } };
+                                                        setVehicleDocs(next);
+                                                    }}
+                                                />
+                                            </div>
+
+                                            <div className="vf-photos-wrap">
+                                                <div className="vf-photos-head">Vehicle Photos <span>(optional)</span></div>
+                                                <div className="vf-photos-grid">
+                                                    {["front", "side", "rear"].map((angle) => {
+                                                        const isUp = uploadingKey === `${i}:${angle}`;
+                                                        return (
+                                                            <div key={angle} className="vf-photo-slot">
+                                                                <span className="vf-photo-label">{angle.charAt(0).toUpperCase() + angle.slice(1)}</span>
+                                                                {vd.photos?.[angle] ? (
+                                                                    <div className="vf-preview">
+                                                                        <img src={vd.photos[angle]} alt={angle} className="vf-preview-img small" />
+                                                                        <button type="button" className="vf-remove-btn" onClick={() => {
+                                                                            const next = [...vehicleDocs]; next[i] = { ...next[i], photos: { ...next[i].photos, [angle]: "" } }; setVehicleDocs(next);
+                                                                        }}>Remove</button>
+                                                                    </div>
+                                                                ) : (
+                                                                    <label className="vf-photo-trigger">
+                                                                        <LuCamera size={15} />
+                                                                        <span>{isUp ? "Uploading…" : "Upload"}</span>
+                                                                        <input type="file" accept="image/*" onChange={(e) => handleVehicleDoc(i, angle, e)} className="vf-file-input" />
+                                                                    </label>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
 
                         {infoSections}
 

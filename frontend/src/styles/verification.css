@@ -117,17 +117,128 @@
 .vf-remove-btn { font-size: 0.72rem; color: #fca5a5; background: transparent; border: 1px solid rgba(244,63,94,0.3); border-radius: 0.4rem; padding: 0.2rem 0.5rem; cursor: pointer; }
 .vf-remove-btn:hover { background: rgba(244,63,94,0.1); }
 
-.vf-photos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.6rem; }
-.vf-photo-slot { border: 1px solid rgba(255,255,255,0.08); border-radius: 0.6rem; padding: 0.5rem; text-align: center; }
-.vf-photo-label { font-size: 0.7rem; color: #9ca3af; display: block; margin-bottom: 0.3rem; }
+/* Balanced 2-column document upload cards (DL + Vehicle RC side-by-side) */
+.vf-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.vf-doc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #111114;
+  border: 1px solid rgba(255,255,255,0.08);
+  gap: 0.75rem;
+}
+.vf-doc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.vf-doc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 0.65rem;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #fafafa;
+}
+.vf-doc-meta { flex: 1; min-width: 0; }
+.vf-doc-title { font-size: 0.94rem; font-weight: 700; margin: 0; color: #fafafa; }
+.vf-doc-sub { font-size: 0.74rem; color: #9ca3af; margin: 0.14rem 0 0; }
+.vf-doc-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.vf-doc-tag.req { background: rgba(52,211,153,0.12); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.28); }
+.vf-doc-tag.opt { background: rgba(255,255,255,0.05); color: #a1a1aa; border: 1px solid rgba(255,255,255,0.1); }
+.vf-doc-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vf-doc-empty-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 1.5rem 0.75rem;
+}
+.vf-doc-empty-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #a1a1aa;
+  margin-bottom: 0.25rem;
+}
+.vf-doc-empty-body strong { font-size: 0.9rem; color: #fafafa; }
+.vf-doc-empty-body p { font-size: 0.76rem; color: #9ca3af; max-width: 280px; margin: 0 0 0.5rem; line-height: 1.45; }
 
-.vf-submit { width: 100%; padding: 0.8rem; font-size: 0.9rem; font-weight: 700; border: none; border-radius: 0.7rem; background: #f4f4f5; color: #0a0a0b; cursor: pointer; transition: opacity 0.2s ease; }
-.vf-submit:hover:not(:disabled) { opacity: 0.88; }
-.vf-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.vf-empty { text-align: center; padding: 1.5rem; color: #6b7280; font-size: 0.85rem; }
+.vf-photos-wrap {
+  border-top: 1px solid rgba(255,255,255,0.07);
+  padding-top: 0.85rem;
+}
+.vf-photos-head {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #d4d4d8;
+  margin-bottom: 0.55rem;
+}
+.vf-photos-head span { color: #71717a; font-weight: 500; }
+.vf-photos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.vf-photo-slot {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 0.65rem;
+  background: rgba(255,255,255,0.02);
+  padding: 0.55rem 0.45rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.vf-photo-label { font-size: 0.68rem; font-weight: 600; color: #a1a1aa; display: block; }
+.vf-photo-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px dashed rgba(255,255,255,0.14);
+  color: #d4d4d8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.vf-photo-trigger:hover {
+  border-color: rgba(255,255,255,0.32);
+  background: rgba(255,255,255,0.04);
+}
 
 @media (max-width: 860px) {
+  .vf-docs-grid { grid-template-columns: 1fr; }
   .vf-dl-card { grid-template-columns: 1fr; }
   .vf-info { grid-template-columns: 1fr; }
 }
