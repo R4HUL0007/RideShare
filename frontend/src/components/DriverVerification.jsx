@@ -139,7 +139,6 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
         e.preventDefault();
         if (!dl.url) { toast.error("Please upload your Driving License."); return; }
         const filledVehicles = vehicleDocs.filter((v) => v.rc?.url);
-        if (filledVehicles.length === 0) { toast.error("Please upload at least one vehicle RC."); return; }
         setSubmitting(true);
         try {
             await submitVerification({ drivingLicense: dl, vehicles: filledVehicles });
@@ -241,13 +240,13 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                             </div>
                         </div>
 
-                        {/* Vehicle documents OR add-vehicle notice */}
+                        {/* Optional vehicle documents notice when no vehicle is added yet */}
                         {noVehicles ? (
                             <div className="vf-notice">
                                 <span className="vf-notice-icon"><LuCircleAlert size={18} /></span>
-                                <span className="vf-notice-text">Add a vehicle first before submitting verification.</span>
+                                <span className="vf-notice-text">No vehicle added yet — you can submit your DL now and add a vehicle anytime before offering rides.</span>
                                 <button type="button" className="vf-notice-btn" onClick={() => onNavigate?.("myVehicle")}>
-                                    Go to My Vehicle <LuArrowRight size={14} />
+                                    Add Vehicle <LuArrowRight size={14} />
                                 </button>
                             </div>
                         ) : (
@@ -303,7 +302,7 @@ const DriverVerification = ({ onOpenSidebar, onNavigate }) => {
                         {infoSections}
 
                         {/* Submit bar */}
-                        <button type="submit" className="vf-submit-bar" disabled={submitting || noVehicles}>
+                        <button type="submit" className="vf-submit-bar" disabled={submitting || !dl.url}>
                             <span className="vf-submit-text">
                                 <strong>{submitting ? "Submitting…" : status === "rejected" ? "Resubmit for Review" : "Submit for Review"}</strong>
                                 <span>Once submitted, our team will review your documents</span>

@@ -40,15 +40,14 @@ exports.submitVerification = async (req, res) => {
     const userId = req.user._id;
 
     try {
-        // Validate: DL required.
+        // Validate: DL required. Vehicle RC docs are optional so users can
+        // verify their Driving License independently of adding a vehicle
+        // (creating rides still gates on both driver verification & a vehicle).
         if (!drivingLicense?.url || !isSafeHttpUrl(drivingLicense.url)) {
             return res.status(400).json({ message: "A valid Driving License document URL is required." });
         }
-        // Validate: at least one vehicle with RC required.
-        if (!vehicles || vehicles.length === 0) {
-            return res.status(400).json({ message: "At least one vehicle with RC document is required." });
-        }
-        for (const v of vehicles) {
+        const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+        for (const v of safeVehicles) {
             if (!v.vehicle_id) return res.status(400).json({ message: "Vehicle ID is required for each entry." });
             if (!mongoose.Types.ObjectId.isValid(v.vehicle_id)) return res.status(400).json({ message: "Invalid vehicle id." });
             if (!v.rc?.url || !isSafeHttpUrl(v.rc.url)) return res.status(400).json({ message: `A valid RC document URL is required for vehicle ${v.vehicle_id}.` });
@@ -64,7 +63,7 @@ exports.submitVerification = async (req, res) => {
         }
 
         doc.drivingLicense = { url: safeUrl(drivingLicense.url), fileName: drivingLicense.fileName || "", uploadedAt: now };
-        doc.vehicles = vehicles.map((v) => ({
+        doc.vehicles = safeVehicles.map((v) => ({
             vehicle_id: v.vehicle_id,
             rc: { url: safeUrl(v.rc.url), fileName: v.rc.fileName || "", uploadedAt: now },
             photos: {
