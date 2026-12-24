@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
-    LuZap, LuMapPin, LuClock, LuMenu, LuBike, LuCar,
+    LuZap, LuMapPin, LuClock, LuMenu, LuBike, LuCar, LuShieldCheck,
     LuSmartphone, LuMessageSquare, LuPhone, LuShieldAlert, LuBanknote,
 } from "react-icons/lu";
 import MapsProvider from "./maps/MapsProvider";

@@ -8,6 +8,8 @@ import {
     LuUpload,
     LuSearch,
     LuCheck,
+    LuCircleCheck,
+    LuClock,
     LuCircleAlert,
     LuArrowRight,
 } from "react-icons/lu";
