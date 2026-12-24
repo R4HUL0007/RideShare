@@ -68,6 +68,7 @@ const AssistantWidget = () => {
             {/* Launcher */}
             {!open && (
                 <button className="ai-fab" onClick={toggle} aria-label="Open RidexShare Assistant" title="RidexShare Assistant">
+                    <span className="ai-fab-orbit" aria-hidden="true" />
                     {Icon.bot}
                 </button>
             )}

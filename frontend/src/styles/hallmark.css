@@ -390,37 +390,100 @@ html, body {
   to   { opacity: 1; }
 }
 
+.rs-top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 9999;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.rs-top-progress::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #34d399 45%, #ffffff 70%, transparent);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.85);
+  animation: rs-top-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes rs-top-sweep {
+  0%   { left: -45%; }
+  100% { left: 105%; }
+}
+
 .rs-loader-orb {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 82px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 520px;
+  transform-style: preserve-3d;
+}
+
+.rs-loader-aura {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.26) 0%, rgba(129, 140, 248, 0.14) 50%, transparent 72%);
+  filter: blur(10px);
+  animation: rs-breathe 2s ease-in-out infinite;
 }
 
 .rs-loader-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.07);
   border-top-color: #fafafa;
-  border-right-color: rgba(129, 140, 248, 0.75);
-  animation: rs-spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+  border-right-color: rgba(52, 211, 153, 0.78);
+  animation: rs-gyro-1 1.15s linear infinite;
 }
 
 .rs-loader-ring.inner {
-  inset: 8px;
-  border-top-color: rgba(52, 211, 153, 0.8);
+  inset: 7px;
+  border-top-color: rgba(52, 211, 153, 0.9);
+  border-left-color: rgba(129, 140, 248, 0.65);
   border-right-color: transparent;
-  animation: rs-spin 1.35s linear infinite reverse;
+  animation: rs-gyro-2 1.55s linear infinite;
+}
+
+.rs-loader-ring.gyro {
+  inset: 14px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.26);
+  animation: rs-gyro-3 2.2s linear infinite;
 }
 
 .rs-loader-logo {
+  position: relative;
+  z-index: 2;
   width: 30px;
   height: 30px;
   object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22));
   animation: rs-breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes rs-gyro-1 {
+  from { transform: rotateX(58deg) rotateY(14deg) rotateZ(0deg); }
+  to   { transform: rotateX(58deg) rotateY(14deg) rotateZ(360deg); }
+}
+@keyframes rs-gyro-2 {
+  from { transform: rotateX(-52deg) rotateY(28deg) rotateZ(360deg); }
+  to   { transform: rotateX(-52deg) rotateY(28deg) rotateZ(0deg); }
+}
+@keyframes rs-gyro-3 {
+  from { transform: rotateX(28deg) rotateY(-56deg) rotateZ(0deg); }
+  to   { transform: rotateX(28deg) rotateY(-56deg) rotateZ(360deg); }
 }
 
 .rs-loader-text {
@@ -563,7 +626,7 @@ html, body {
   .pay-root, .pf-root, .vm-root, .dv-root, .sf-root, .sup-root,
   .su-root, .ch-root, .fb-root,
   .rs-3d-grid, .rs-3d-car, .rs-3d-chip, .rs-aurora-blob, .rs-arc-pulse,
-  .rs-loader-ring, .rs-loader-logo,
+  .rs-loader-ring, .rs-loader-logo, .rs-loader-aura, .rs-top-progress::after,
   .rs-di-toast, .rs-di-toast::before, .rs-di-orb::after {
     animation: none !important;
   }

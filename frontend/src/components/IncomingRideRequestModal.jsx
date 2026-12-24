@@ -27,6 +27,7 @@ const AUTO_DISMISS_MS = 30000;
 export default function IncomingRideRequestModal({ user, onNavigate, activeTab }) {
     const [queue, setQueue] = useState([]); // [{ id, pickup, destination, distanceKm, fare, vehicleType }]
     const [busy, setBusy] = useState(false);
+    const [secsLeft, setSecsLeft] = useState(Math.round(AUTO_DISMISS_MS / 1000));
     const userId = user?.id || user?._id;
     const timerRef = useRef(null);
 
@@ -70,11 +71,19 @@ export default function IncomingRideRequestModal({ user, onNavigate, activeTab }
 
     const current = queue[0] || null;
 
-    // Auto-dismiss the visible request after the window elapses.
+    // Auto-dismiss the visible request after the window elapses + live countdown ring.
     useEffect(() => {
         if (!current) return undefined;
+        const totalSec = Math.round(AUTO_DISMISS_MS / 1000);
+        setSecsLeft(totalSec);
+        const tick = setInterval(() => {
+            setSecsLeft((s) => (s > 1 ? s - 1 : 0));
+        }, 1000);
         timerRef.current = setTimeout(() => setQueue((q) => q.slice(1)), AUTO_DISMISS_MS);
-        return () => clearTimeout(timerRef.current);
+        return () => {
+            clearInterval(tick);
+            clearTimeout(timerRef.current);
+        };
     }, [current?.id]);
 
     const dismiss = useCallback(() => setQueue((q) => q.slice(1)), []);
@@ -104,14 +113,30 @@ export default function IncomingRideRequestModal({ user, onNavigate, activeTab }
     if (!current || activeTab === "driveRequests") return null;
 
     const youEarn = Math.round((current.fare || 0) * 0.9);
+    const ringCircumference = 2 * Math.PI * 14;
+    const ringOffset = ringCircumference * (1 - secsLeft / Math.round(AUTO_DISMISS_MS / 1000));
 
     return (
         <div className="irq-overlay" role="dialog" aria-label="New ride request">
-            <div className="irq-card">
+            <div className="irq-card" key={current.id}>
                 <div className="irq-head">
                     <span className="irq-pulse" />
                     <span className="irq-title">New ride request</span>
                     {queue.length > 1 && <span className="irq-more">+{queue.length - 1} more</span>}
+                    <div className="irq-ring-wrap" aria-label={`${secsLeft} seconds remaining`}>
+                        <svg className="irq-ring-svg" viewBox="0 0 34 34" aria-hidden="true">
+                            <circle className="irq-ring-bg" cx="17" cy="17" r="14" />
+                            <circle
+                                className="irq-ring-fg"
+                                cx="17"
+                                cy="17"
+                                r="14"
+                                strokeDasharray={ringCircumference}
+                                strokeDashoffset={ringOffset}
+                            />
+                        </svg>
+                        <span className="irq-ring-num">{secsLeft}</span>
+                    </div>
                 </div>
 
                 <div className="irq-fare-row">
@@ -126,8 +151,16 @@ export default function IncomingRideRequestModal({ user, onNavigate, activeTab }
                 </div>
 
                 <div className="irq-meta">
-                    <span>🚗 {current.vehicleType}</span>
-                    {current.distanceKm != null && <span>📍 {current.distanceKm} km</span>}
+                    <span className="irq-meta-chip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>
+                        {current.vehicleType}
+                    </span>
+                    {current.distanceKm != null && (
+                        <span className="irq-meta-chip">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                            {current.distanceKm} km
+                        </span>
+                    )}
                 </div>
 
                 <div className="irq-actions">

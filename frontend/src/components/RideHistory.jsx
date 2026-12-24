@@ -9,6 +9,7 @@ import MapsProvider, { useMaps } from "./maps/MapsProvider";
 import LiveRideMap from "./maps/LiveRideMap";
 import ThemedSelect from "./ThemedSelect";
 import TiltCard from "./TiltCard";
+import CountUp from "./CountUp";
 import "../styles/rideHistory.css";
 
 const hasCoords = (c) => c && typeof c.lat === "number" && typeof c.lng === "number";
@@ -106,7 +107,7 @@ function HistoryCard({ ride, role, fare, counterpart, onView, onViewRoute }) {
     const etaLabel = routeInfo?.duration || null;
 
     return (
-        <article className="rh-card">
+        <TiltCard as="article" maxTilt={4} className="rh-card">
             <div className="rh-card-mapwrap"><MiniRouteMap ride={ride} onRouteInfo={setRouteInfo} /></div>
             <div className="rh-card-body">
                 <div className="rh-card-top">
@@ -151,7 +152,7 @@ function HistoryCard({ ride, role, fare, counterpart, onView, onViewRoute }) {
                     )}
                 </div>
             </div>
-        </article>
+        </TiltCard>
     );
 }
 
@@ -407,10 +408,10 @@ const RideHistoryInner = ({ user, onOpenSidebar, onNavigate }) => {
 
             {/* Stats */}
             <div className="rh-stats">
-                <StatCard accent="violet" label="Total Trips" value={loading ? "—" : stats.total} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>} />
-                <StatCard accent="blue" label="As Driver" value={loading ? "—" : stats.asDriver} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>} />
-                <StatCard accent="green" label="As Passenger" value={loading ? "—" : stats.asPassenger} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" /><path d="M12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" /></svg>} />
-                <StatCard accent="amber" label="Earned / Paid" value={loading ? "—" : `₹${stats.earned} / ₹${stats.spent}`} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>} />
+                <StatCard accent="violet" label="Total Trips" value={loading ? "—" : <CountUp value={stats.total} />} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>} />
+                <StatCard accent="blue" label="As Driver" value={loading ? "—" : <CountUp value={stats.asDriver} />} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" /><polygon points="12 15 17 21 7 21 12 15" /></svg>} />
+                <StatCard accent="green" label="As Passenger" value={loading ? "—" : <CountUp value={stats.asPassenger} />} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" /><path d="M12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" /></svg>} />
+                <StatCard accent="amber" label="Earned / Paid" value={loading ? "—" : <><CountUp value={stats.earned} prefix="₹" /> / <CountUp value={stats.spent} prefix="₹" /></>} icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>} />
             </div>
 
             {/* Filters */}

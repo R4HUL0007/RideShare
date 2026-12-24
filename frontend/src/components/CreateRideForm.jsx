@@ -4,6 +4,7 @@ import axiosInstance from "../utils/axiosConfig";
 import { toast } from "react-toastify";
 import { getUserVehicles } from "../services/vehicleService";
 import ThemedSelect from "./ThemedSelect";
+import TiltCard from "./TiltCard";
 import PhoneVerifyBanner from "./PhoneVerifyBanner";
 import MapsProvider from "./maps/MapsProvider";
 import LocationSearchBox from "./maps/LocationSearchBox";
@@ -652,7 +653,7 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
             )}
 
             {hasRoute && (
-                <div className="cr-preview-summary">
+                <TiltCard maxTilt={3} className="cr-preview-summary cr-summary-3d">
                     <div className="cr-summary-route">
                         <div className="cr-summary-line">
                             <span className="cr-dot pickup" />
@@ -693,7 +694,7 @@ const CreateRideForm = ({ onSuccess, onOpenSidebar, onNavigate }) => {
                             </span>
                         </div>
                     </div>
-                </div>
+                </TiltCard>
             )}
         </div>
     );

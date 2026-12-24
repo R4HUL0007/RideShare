@@ -231,12 +231,22 @@
 .cr-map-wrap { border-radius: 0.85rem; overflow: hidden; border: 1px solid var(--cr-border); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
 
 /* ---------------- Route summary panel ---------------- */
+.cr-summary-3d {
+  margin-top: 0.9rem;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  background: radial-gradient(120% 120% at 0% 0%, rgba(16, 185, 129, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
 .cr-summary-route { display: flex; flex-direction: column; }
 .cr-summary-line { display: flex; align-items: flex-start; gap: 0.65rem; }
 .cr-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 0.2rem; }
-.cr-dot.pickup { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+.cr-dot.pickup { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); animation: cr-dot-pulse 2.2s infinite; }
 .cr-dot.drop { background: #EF4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22); }
-.cr-summary-connector { width: 2px; height: 16px; margin-left: 5px; background: rgba(255, 255, 255, 0.16); }
+.cr-summary-connector { position: relative; width: 2px; height: 18px; margin-left: 5px; background: rgba(255, 255, 255, 0.16); overflow: hidden; border-radius: 2px; }
+.cr-summary-connector::after { content: ""; position: absolute; left: 0; top: -100%; width: 100%; height: 100%; background: linear-gradient(180deg, transparent, #34d399, #ffffff, transparent); animation: cr-route-flow 1.4s ease-in-out infinite; }
+@keyframes cr-route-flow { 0% { top: -100%; } 100% { top: 100%; } }
+@keyframes cr-dot-pulse { 0% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28); } }
 .cr-summary-addr { display: flex; flex-direction: column; min-width: 0; }
 .cr-summary-k { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cr-muted); font-weight: 700; }
 .cr-summary-v { font-size: 0.9rem; color: var(--cr-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -249,9 +259,14 @@
   display: flex; flex-direction: column; gap: 0.2rem;
   padding: 0.6rem 0.7rem; background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--cr-border); border-radius: 0.6rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
+.cr-summary-stat:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); }
 .cr-summary-stat-v { font-size: 0.92rem; font-weight: 800; color: var(--cr-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .cr-summary-stats { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .cr-dot.pickup, .cr-summary-connector::after { animation: none !important; }
+}
 
 /* =======================================================
    Shared map components — dark overrides (scoped to .cr-root)
